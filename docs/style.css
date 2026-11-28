@@ -270,6 +270,18 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .categoria[data-categoria="pendente"].ativa .categoria-n { background: var(--alerta-fundo); color: var(--alerta); }
 .categoria[data-categoria="cliente"].ativa .categoria-n { background: var(--ok-fundo); color: var(--ok); }
 .categoria[data-categoria="aguardando"].ativa .categoria-n { background: var(--primario); color: var(--primario-texto); }
+.cidade-btn {
+  font: inherit; font-size: 12.5px; line-height: 1.2; cursor: pointer; margin-left: 4px;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--borda); background: none; color: var(--suave);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
+}
+.cidade-btn:hover { color: var(--texto); border-color: var(--suave); }
+.cidade-btn.falta { border-style: dashed; border-color: var(--alerta); color: var(--alerta); }
+.dica-cidade { margin: 0; color: var(--suave); font-size: 14px; }
+.escolha-cidades { display: flex; flex-wrap: wrap; gap: 8px; }
+.escolha-cidades .chip { display: inline-flex; flex-direction: row; align-items: center; cursor: pointer; }
+.escolha-cidades input { position: absolute; opacity: 0; pointer-events: none; }
+.linha-check { flex-direction: row !important; align-items: center; gap: 8px; color: var(--suave); font-size: 14px; }
 .btn.nao-quis { border-color: var(--off); color: var(--off); }
 .espera { color: var(--primario); }
 .btn.confirmar { border-color: var(--ok); color: var(--ok); }

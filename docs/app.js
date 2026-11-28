@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202611251717';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202611282024';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -330,6 +330,9 @@ function cartao(s) {
           <h3>${esc(s.cliente)}</h3>
           <div class="repo">${esc(s.id)}</div>
           <span class="pilula ${s.estado}">${ROTULO[s.estado] || s.estado}</span>
+          ${situacaoDe(s) === 'meu' ? '' : (s.cidade || '').trim()
+    ? `<button class="cidade-btn" data-acao="cidade" title="Mudar a cidade">📍 ${esc(s.cidade.trim())}</button>`
+    : '<button class="cidade-btn falta" data-acao="cidade">📍 Adicionar cidade</button>'}
         </div>
         <label class="chave" title="${s.estado === 'ligado' ? 'Desligar site' : 'Ligar site'}">
           <input type="checkbox" data-acao="alternar" ${s.estado === 'ligado' ? 'checked' : ''} ${podeAlternar ? '' : 'disabled'}>
@@ -444,6 +447,44 @@ $('#lista').addEventListener('click', async (ev) => {
       await mudarSituacao(site, 'cliente');
       toast(`⭐ ${site.cliente} agora está em Clientes.`);
     } catch (e) { toast(e.message, true); alvo.disabled = false; }
+  }
+
+  if (acao === 'cidade') {
+    const existentes = listaCidades(sites).filter((c) => c !== SEM_CIDADE);
+    const atual = (site.cidade || '').trim();
+    const f = await modal({
+      titulo: `Cidade de ${site.cliente}`,
+      ok: 'Salvar',
+      corpo: `
+        ${existentes.length ? `<p class="dica-cidade">Toque numa cidade:</p>
+        <div class="escolha-cidades">${existentes.map((c) => `<label class="chip ${c === atual ? 'ativo' : ''}"><input type="radio" name="cidade" value="${esc(c)}" ${c === atual ? 'checked' : ''}>${esc(c)}</label>`).join('')}</div>` : ''}
+        <label>${existentes.length ? 'Ou crie uma cidade nova' : 'Escreva a cidade'}<input name="nova" placeholder="ex.: Penha" autocomplete="off" autocapitalize="words"></label>
+        ${atual ? '<label class="linha-check"><input type="checkbox" name="limpar"> Tirar a cidade deste site</label>' : ''}`,
+      aoAbrir: (dlg) => {
+        // Tocou numa cidade que já existe: salva na hora.
+        dlg.querySelectorAll('input[name="cidade"]').forEach((r) => { r.onchange = () => $('#modal-ok').click(); });
+        // Enter no campo de cidade nova salva (sem isso o Enter acionaria o Cancelar).
+        dlg.querySelector('input[name="nova"]').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#modal-ok').click(); } };
+      },
+    });
+    if (!f) return;
+    const minusculas = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+    const nova = (f.get('nova') || '').trim().replace(/\s+/g, ' ').toLowerCase()
+      .split(' ').map((p, i) => (i && minusculas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(' ');
+    let cidade = f.get('limpar') ? '' : nova || f.get('cidade') || atual;
+    // "barra velha" escrito de novo vira a grafia que já existe ("Barra Velha").
+    cidade = existentes.find((c) => c.localeCompare(cidade, 'pt-BR', { sensitivity: 'base' }) === 0) || cidade;
+    if (cidade === atual) return;
+    try {
+      await dados.alterar(`Cidade de ${site.id}: ${cidade || 'nenhuma'}`, (d) => {
+        const x = d.sites.find((y) => y.id === site.id);
+        if (x) x.cidade = cidade;
+      });
+      site.cidade = cidade;
+      jaTentado.add(site.id);
+      desenhar();
+      toast(cidade ? `📍 ${site.cliente} agora está em ${cidade}.` : `${site.cliente} ficou sem cidade.`);
+    } catch (e) { toast(e.message, true); }
   }
 
   if (acao === 'aguardar') {
