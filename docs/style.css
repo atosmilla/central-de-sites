@@ -288,6 +288,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .repo-apagar { font-weight: 600; color: var(--off); background: var(--off-fundo); padding: 8px 12px; border-radius: 8px; overflow-wrap: anywhere; }
 .passos { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
 .passos a { color: var(--primario); }
+.btn.fixado { border-color: var(--primario); color: var(--primario); }
 .btn.nao-quis { border-color: var(--off); color: var(--off); }
 .espera { color: var(--primario); }
 .btn.confirmar { border-color: var(--ok); color: var(--ok); }

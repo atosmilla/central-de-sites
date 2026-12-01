@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010013';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010035';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -305,7 +305,7 @@ function filtrar() {
   const termo = $('#busca').value.trim().toLowerCase();
   let algum = false;
   document.querySelectorAll('#lista .grupo').forEach((grupo) => {
-    const daCidade = !cidadeAtiva || grupo.dataset.cidade === cidadeAtiva || grupo.classList.contains('grupo-meu');
+    const daCidade = !cidadeAtiva || grupo.dataset.cidade === cidadeAtiva || grupo.matches('.grupo-meu, .grupo-fixados');
     let visiveis = 0;
     grupo.querySelectorAll('.site').forEach((el) => {
       const s = sites.find((x) => x.id === el.dataset.id);
@@ -353,6 +353,7 @@ function cartao(s) {
     aguardando: '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>'
       + '<button class="btn pequeno nao-quis" data-acao="nao-quis">✕ Não quis</button>',
     cliente: '<button class="btn pequeno" data-acao="desconfirmar">↩ Voltar p/ pendentes</button>' }[situacaoDe(s)] || ''}
+        ${situacaoDe(s) === 'meu' ? '' : `<button class="btn pequeno ${s.fixado ? 'fixado' : ''}" data-acao="fixar">📌 ${s.fixado ? 'Desafixar' : 'Fixar'}</button>`}
         <button class="btn pequeno" data-acao="anotar">📝 Anotar</button>
         <button class="btn pequeno" data-acao="editar">Editar</button>
         <button class="btn pequeno" data-acao="testar">Testar</button>
@@ -390,8 +391,17 @@ function desenhar() {
     return;
   }
 
-  $('#lista').innerHTML = secaoMeu + '<div class="vazio" id="sem-resultado" hidden></div>' + listaCidades().map((cidade) => {
-    const daqui = lista.filter((s) => cidadeDe(s) === cidade).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
+  // Sites fixados da aba aberta: ficam no topo e saem da seção da cidade, para não repetir.
+  const fixados = lista.filter((s) => s.fixado).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
+  const soltos = lista.filter((s) => !s.fixado);
+  const secaoFixados = fixados.length ? `
+    <section class="grupo grupo-fixados" data-cidade="">
+      <h2 class="grupo-titulo">📌 Fixados <small>${fixados.length} site${fixados.length > 1 ? 's' : ''}</small></h2>
+      <div class="grupo-sites">${fixados.map(cartao).join('')}</div>
+    </section>` : '';
+
+  $('#lista').innerHTML = secaoMeu + secaoFixados + '<div class="vazio" id="sem-resultado" hidden></div>' + listaCidades(soltos).map((cidade) => {
+    const daqui = soltos.filter((s) => cidadeDe(s) === cidade).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
     const fora = daqui.filter((s) => s.estado === 'desligado').length;
     return `
     <section class="grupo" data-cidade="${esc(cidade)}">
@@ -447,6 +457,21 @@ $('#lista').addEventListener('click', async (ev) => {
     try {
       await mudarSituacao(site, 'cliente');
       toast(`⭐ ${site.cliente} agora está em Clientes.`);
+    } catch (e) { toast(e.message, true); alvo.disabled = false; }
+  }
+
+  if (acao === 'fixar') {
+    alvo.disabled = true;
+    const fixado = !site.fixado;
+    try {
+      await dados.alterar(`${fixado ? 'Fixa' : 'Desafixa'} ${site.id}`, (d) => {
+        const x = d.sites.find((y) => y.id === site.id);
+        if (!x) throw new Error('Este site não está mais no painel. Toque em Atualizar.');
+        x.fixado = fixado;
+      });
+      site.fixado = fixado;
+      desenhar();
+      toast(fixado ? `📌 ${site.cliente} fixado no topo.` : `${site.cliente} voltou para a seção da cidade.`);
     } catch (e) { toast(e.message, true); alvo.disabled = false; }
   }
 
