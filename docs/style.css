@@ -295,6 +295,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .passos a { color: var(--primario); }
 .btn.fixado { border-color: var(--primario); color: var(--primario); }
 .categoria[data-categoria="produto"].ativa .categoria-n { background: var(--produto-fundo); color: var(--produto); }
+.na-aba { font-weight: 600; }
 .btn.nao-quis { border-color: var(--off); color: var(--off); }
 .espera { color: var(--primario); }
 .btn.confirmar { border-color: var(--ok); color: var(--ok); }

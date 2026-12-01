@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010042';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010050';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -329,6 +329,9 @@ function filtrar() {
 }
 
 function cartao(s) {
+  // Fixado visto de outra aba: mostra onde ele está, sem os botões que mudam a situação
+  // ("Virou cliente" e "Não quis" só podem aparecer em Aguardando).
+  const deOutraAba = situacaoDe(s) !== 'meu' && situacaoDe(s) !== categoria;
   const podeAlternar = s.estado === 'ligado' || s.estado === 'desligado';
   return `
     <article class="site ${s.estado}" data-id="${esc(s.id)}">
@@ -351,13 +354,14 @@ function cartao(s) {
       <div class="site-info">
         <span data-resposta="${esc(s.id)}">${textoResposta(verificacoes[s.id])}</span>
         ${s.tipoPublicacao ? `<span>Publicação: ${esc(s.tipoPublicacao)}</span>` : ''}
+        ${deOutraAba ? `<span class="na-aba">Está em ${NOME_SITUACAO[situacaoDe(s)]}</span>` : ''}
         ${situacaoDe(s) === 'aguardando' && s.aguardandoDesde ? `<span class="espera">⏳ ${(() => { const n = diasDesde(s.aguardandoDesde); return n ? `aguardando há ${n} dia${n > 1 ? 's' : ''}` : 'enviado hoje'; })()}</span>` : ''}
       </div>
       ${s.erro ? `<div class="site-notas" style="color:var(--off)">${esc(s.erro)}</div>` : ''}
       ${s.oferecer ? `<button class="site-notas site-oferecer" data-acao="anotar" title="Editar anotação"><strong>💡 Oferecer</strong>\n${esc(s.oferecer)}</button>` : ''}
       ${s.notas ? `<button class="site-notas" data-acao="anotar" title="Editar anotação">${esc(s.notas)}</button>` : ''}
       <div class="site-rodape">
-        ${{ pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>'
+        ${deOutraAba ? '' : { pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>'
       + '<button class="btn pequeno" data-acao="produto">📦 É produto</button>',
     aguardando: '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>'
       + '<button class="btn pequeno nao-quis" data-acao="nao-quis">✕ Não quis</button>',
@@ -385,12 +389,12 @@ function desenhar() {
     $('#lista').innerHTML = '<div class="vazio">Nenhum site no painel ainda.<br><br>Toque em <strong>+ Adicionar site</strong>.</div>';
     return;
   }
-  // Fixados: o seu site primeiro (em todas as abas) e depois os fixados da aba aberta,
-  // que saem da seção da cidade para não repetir.
+  // Fixados: aparecem em todas as abas, com o seu site primeiro. Na aba deles,
+  // saem da seção da cidade para não repetir. Cada site só conta na aba dele.
   const porNome = (a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR');
   const fixados = [
     ...sites.filter((s) => situacaoDe(s) === 'meu').sort(porNome),
-    ...lista.filter((s) => s.fixado).sort(porNome),
+    ...sites.filter((s) => s.fixado && situacaoDe(s) !== 'meu').sort(porNome),
   ];
   const soltos = lista.filter((s) => !s.fixado);
   const secaoFixados = fixados.length ? `
@@ -405,6 +409,7 @@ function desenhar() {
       cliente: '<div class="vazio">Nenhum cliente confirmado ainda.<br><br>Em <strong>Aguardando</strong>, toque em <strong>✓ Virou cliente</strong> quando o cliente comprar o site.</div>',
       aguardando: '<div class="vazio">Nenhum site aguardando resposta.<br><br>Em <strong>Pendentes</strong>, toque em <strong>📨 Enviei ao cliente</strong> quando mandar o site para ele ver.<br>Ou, ao adicionar um site, escolha <strong>Aguardando resposta</strong>.</div>',
     }[categoria] || '<div class="vazio">Nenhum site pendente. 🎉<br><br>Sites novos que você adicionar aparecem aqui até o cliente confirmar.</div>');
+    filtrar(); // a busca também vale para os fixados
     return;
   }
 
@@ -487,7 +492,7 @@ $('#lista').addEventListener('click', async (ev) => {
       });
       site.fixado = fixado;
       desenhar();
-      toast(fixado ? `📌 ${site.cliente} fixado no topo.` : `${site.cliente} não está mais fixado.`);
+      toast(fixado ? `📌 ${site.cliente} fixado no topo de todas as abas.` : `${site.cliente} não está mais fixado. Ele fica só em ${NOME_SITUACAO[situacaoDe(site)]}.`);
     } catch (e) { toast(e.message, true); alvo.disabled = false; }
   }
 
