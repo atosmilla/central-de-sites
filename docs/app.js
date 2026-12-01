@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010010';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010013';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -349,8 +349,7 @@ function cartao(s) {
       ${s.oferecer ? `<button class="site-notas site-oferecer" data-acao="anotar" title="Editar anotação"><strong>💡 Oferecer</strong>\n${esc(s.oferecer)}</button>` : ''}
       ${s.notas ? `<button class="site-notas" data-acao="anotar" title="Editar anotação">${esc(s.notas)}</button>` : ''}
       <div class="site-rodape">
-        ${{ pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>'
-      + '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>',
+        ${{ pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>',
     aguardando: '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>'
       + '<button class="btn pequeno nao-quis" data-acao="nao-quis">✕ Não quis</button>',
     cliente: '<button class="btn pequeno" data-acao="desconfirmar">↩ Voltar p/ pendentes</button>' }[situacaoDe(s)] || ''}
@@ -385,7 +384,7 @@ function desenhar() {
 
   if (!lista.length) {
     $('#lista').innerHTML = secaoMeu + ({
-      cliente: '<div class="vazio">Nenhum cliente confirmado ainda.<br><br>Toque em <strong>✓ Virou cliente</strong> quando o cliente comprar o site.</div>',
+      cliente: '<div class="vazio">Nenhum cliente confirmado ainda.<br><br>Em <strong>Aguardando</strong>, toque em <strong>✓ Virou cliente</strong> quando o cliente comprar o site.</div>',
       aguardando: '<div class="vazio">Nenhum site aguardando resposta.<br><br>Em <strong>Pendentes</strong>, toque em <strong>📨 Enviei ao cliente</strong> quando mandar o site para ele ver.<br>Ou, ao adicionar um site, escolha <strong>Aguardando resposta</strong>.</div>',
     }[categoria] || '<div class="vazio">Nenhum site pendente. 🎉<br><br>Sites novos que você adicionar aparecem aqui até o cliente confirmar.</div>');
     return;
