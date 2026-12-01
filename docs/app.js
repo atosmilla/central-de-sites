@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202611282024';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010004';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -309,7 +309,7 @@ function filtrar() {
     let visiveis = 0;
     grupo.querySelectorAll('.site').forEach((el) => {
       const s = sites.find((x) => x.id === el.dataset.id);
-      const ok = daCidade && (!termo || `${s.cliente} ${s.id} ${s.url} ${s.notas} ${s.cidade || ''}`.toLowerCase().includes(termo));
+      const ok = daCidade && (!termo || `${s.cliente} ${s.id} ${s.url} ${s.notas} ${s.oferecer || ''} ${s.cidade || ''}`.toLowerCase().includes(termo));
       el.hidden = !ok;
       if (ok) visiveis++;
     });
@@ -346,13 +346,15 @@ function cartao(s) {
         ${situacaoDe(s) === 'aguardando' && s.aguardandoDesde ? `<span class="espera">⏳ ${(() => { const n = diasDesde(s.aguardandoDesde); return n ? `aguardando há ${n} dia${n > 1 ? 's' : ''}` : 'enviado hoje'; })()}</span>` : ''}
       </div>
       ${s.erro ? `<div class="site-notas" style="color:var(--off)">${esc(s.erro)}</div>` : ''}
-      ${s.notas ? `<div class="site-notas">${esc(s.notas)}</div>` : ''}
+      ${s.oferecer ? `<button class="site-notas site-oferecer" data-acao="anotar" title="Editar anotação"><strong>💡 Oferecer</strong>\n${esc(s.oferecer)}</button>` : ''}
+      ${s.notas ? `<button class="site-notas" data-acao="anotar" title="Editar anotação">${esc(s.notas)}</button>` : ''}
       <div class="site-rodape">
         ${{ pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>'
       + '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>',
     aguardando: '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>'
       + '<button class="btn pequeno nao-quis" data-acao="nao-quis">✕ Não quis</button>',
     cliente: '<button class="btn pequeno" data-acao="desconfirmar">↩ Voltar p/ pendentes</button>' }[situacaoDe(s)] || ''}
+        <button class="btn pequeno" data-acao="anotar">📝 Anotar</button>
         <button class="btn pequeno" data-acao="editar">Editar</button>
         <button class="btn pequeno" data-acao="testar">Testar</button>
         <a class="btn pequeno" href="https://github.com/${esc(s.id)}/settings/pages" target="_blank" rel="noopener">GitHub ↗</a>
@@ -418,7 +420,7 @@ async function removerSite(site, mensagem) {
   await dados.alterar(`Remove ${site.id}`, (d) => {
     const velho = d.sites.find((x) => x.id === site.id);
     // guarda nome, cidade e notas para o caso de o site ser adicionado de novo
-    if (velho) d.removidos = { ...(d.removidos || {}), [site.id]: { cliente: velho.cliente, notas: velho.notas, cidade: velho.cidade } };
+    if (velho) d.removidos = { ...(d.removidos || {}), [site.id]: { cliente: velho.cliente, notas: velho.notas, oferecer: velho.oferecer, cidade: velho.cidade } };
     d.sites = d.sites.filter((x) => x.id !== site.id);
     Dados.registrar(d, site.id, 'removido', true, mensagem);
   });
@@ -447,6 +449,35 @@ $('#lista').addEventListener('click', async (ev) => {
       await mudarSituacao(site, 'cliente');
       toast(`⭐ ${site.cliente} agora está em Clientes.`);
     } catch (e) { toast(e.message, true); alvo.disabled = false; }
+  }
+
+  if (acao === 'anotar') {
+    let rascunho = { oferecer: site.oferecer || '', notas: site.notas || '' };
+    for (;;) {
+      const f = await modal({
+        titulo: `Anotações de ${site.cliente}`,
+        ok: 'Salvar',
+        corpo: `
+          <label>💡 O que posso oferecer a mais<textarea name="oferecer" rows="5" placeholder="ex.: outro serviço ou produto, e quando oferecer">${esc(rascunho.oferecer)}</textarea></label>
+          <label>📝 Outras anotações (contato, valor, vencimento)<textarea name="notas" rows="4">${esc(rascunho.notas)}</textarea></label>`,
+      });
+      if (!f) return;
+      rascunho = { oferecer: f.get('oferecer').trim(), notas: f.get('notas').trim() };
+      try {
+        await dados.alterar(`Anotações de ${site.id}`, (d) => {
+          const x = d.sites.find((y) => y.id === site.id);
+          if (!x) throw new Error('Este site não está mais no painel. Toque em Atualizar.');
+          Object.assign(x, rascunho);
+        });
+        Object.assign(site, rascunho);
+        desenhar();
+        toast(`📝 Anotações de ${site.cliente} salvas.`);
+        return;
+      } catch (e) {
+        // Sem internet, por exemplo: reabre a janela com o texto, para não perder o que foi escrito.
+        toast(`Não salvou: ${e.message}`, true);
+      }
+    }
   }
 
   if (acao === 'cidade') {
@@ -677,6 +708,7 @@ $('#btn-adicionar').addEventListener('click', async () => {
         if (antigo) {
           if (antigo.cliente) n.cliente = antigo.cliente;
           if (antigo.notas) n.notas = antigo.notas;
+          if (antigo.oferecer) n.oferecer = antigo.oferecer;
           if (antigo.cidade && !n.cidade) n.cidade = antigo.cidade;
           delete d.removidos[n.id];
         }
