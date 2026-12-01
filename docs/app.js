@@ -1,11 +1,11 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010004';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010010';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
 // Nome do token muda por aparelho e data, porque o GitHub não aceita nomes repetidos.
 const APARELHO = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computador';
-const LINK_TOKEN = 'https://github.com/settings/tokens/new?scopes=repo,workflow&description='
+const LINK_TOKEN = 'https://github.com/settings/tokens/new?scopes=repo,workflow,delete_repo&description='
   + encodeURIComponent(`Central de Sites - ${APARELHO} ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`);
 
 let gh = null;
@@ -527,16 +527,50 @@ $('#lista').addEventListener('click', async (ev) => {
   }
 
   if (acao === 'nao-quis') {
-    const ok = await modal({
-      titulo: `${site.cliente} não quis o site?`,
-      corpo: '<p>O site sai do painel. O site em si <strong>não é alterado</strong> e continua no ar do jeito que está.</p><p style="color:var(--suave);font-size:14px">Se o cliente mudar de ideia, é só adicionar de novo: o nome, a cidade e as anotações voltam.</p>',
-      ok: 'Remover do painel', perigo: true,
-    });
-    if (!ok) return;
+    alvo.disabled = true;
+    let apagado = false;
     try {
-      await removerSite(site, 'Cliente não quis o site: removido do painel');
-      toast(`${site.cliente} saiu do painel.`);
-    } catch (e) { toast(e.message, true); }
+      const existe = await gh.conferirExclusao(site.owner, site.repo);
+      const ok = await modal({
+        titulo: `${site.cliente} não quis o site?`,
+        corpo: existe
+          ? `<p>Isso <strong>apaga o repositório inteiro do GitHub</strong>:</p>
+            <p class="repo-apagar">${esc(site.id)}</p>
+            <p>O código é apagado, o site <strong>sai do ar</strong> e some do painel.</p>
+            <p style="color:var(--suave);font-size:14px">Não dá para desfazer pela Central. O GitHub costuma permitir recuperar em até 90 dias, mas não é garantido.</p>`
+          : `<p>O repositório <strong>${esc(site.id)}</strong> já não existe mais no GitHub. O site só vai sair do painel.</p>`,
+        ok: existe ? 'Apagar repositório' : 'Tirar do painel', perigo: true,
+      });
+      if (!ok) return;
+      // Confere os dados mais novos: outro aparelho pode ter marcado como cliente.
+      await dados.carregar();
+      const atual = salvo(site.id);
+      if (atual && situacaoDe(atual) !== 'aguardando') {
+        throw new Error(`${site.cliente} não está mais em Aguardando. Nada foi apagado. Toque em Atualizar.`);
+      }
+      toast(`Apagando ${site.cliente}…`);
+      await gh.apagarRepo(site.owner, site.repo);
+      apagado = true;
+      await removerSite(site, 'Cliente não quis: repositório apagado do GitHub');
+      toast(`🗑 ${site.cliente}: repositório apagado e site fora do painel.`);
+    } catch (e) {
+      if (e.faltaPermissao) {
+        await modal({
+          titulo: 'Falta uma permissão',
+          ok: 'Entendi',
+          corpo: `<p>Nada foi apagado. O token deste aparelho ainda não pode apagar repositórios. Para liberar:</p>
+            <ol class="passos">
+              <li>Abra <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">seus tokens no GitHub</a>.</li>
+              <li>Toque no nome do token deste aparelho (<strong>Central de Sites - ${APARELHO}…</strong>).</li>
+              <li>Marque <strong>delete_repo</strong>.</li>
+              <li>No fim da página, toque em <strong>Update token</strong>. Não toque em Regenerate.</li>
+            </ol>
+            <p>O código do token continua o mesmo. Depois, volte aqui e toque em <strong>✕ Não quis</strong> de novo.</p>`,
+        });
+      } else if (apagado) {
+        toast('O repositório foi apagado, mas o painel não atualizou. Toque em ✕ Não quis de novo para tirar o site da lista.', true);
+      } else toast(e.message, true);
+    } finally { alvo.disabled = false; }
   }
 
   if (acao === 'desconfirmar') {

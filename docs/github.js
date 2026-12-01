@@ -35,6 +35,9 @@ export class GitHub {
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(20000),
     });
+    // Permissões (escopos) que este token tem, informadas pelo próprio GitHub.
+    const escopos = res.headers.get('x-oauth-scopes');
+    if (escopos !== null) this.escopos = escopos.split(',').map((x) => x.trim());
     if (res.status === 204) return null;
     const text = await res.text();
     let data = null;
@@ -49,6 +52,41 @@ export class GitHub {
 
   usuario() {
     return this.req('GET', '/user');
+  }
+
+  // Confere tudo antes de apagar um repositório. Não apaga nada.
+  // Devolve false se o repositório já não existe mais.
+  async conferirExclusao(owner, repo) {
+    const { login } = await this.usuario(); // também atualiza this.escopos
+    const nome = repo.toLowerCase();
+    if ([REPO_PAINEL, REPO_DADOS, `${login.toLowerCase()}.github.io`].includes(nome)) {
+      throw new Error('Este repositório é protegido e não pode ser apagado pela Central.');
+    }
+    if (owner.toLowerCase() !== login.toLowerCase()) {
+      throw new Error(`O repositório é de ${owner}, não seu. Nada foi apagado. Para só tirar da lista, use Remover.`);
+    }
+    if (!this.escopos?.includes('delete_repo')) {
+      const err = new Error('O token deste aparelho não tem permissão para apagar repositórios.');
+      err.faltaPermissao = true;
+      throw err;
+    }
+    let r;
+    try {
+      r = await this.req('GET', `/repos/${owner}/${repo}`);
+    } catch (e) {
+      if (e.status === 404) return false;
+      throw e;
+    }
+    // Repositório renomeado: o GitHub redireciona para outro nome. Melhor não arriscar.
+    if (r.full_name.toLowerCase() !== `${owner}/${repo}`.toLowerCase()) {
+      throw new Error(`Este repositório mudou de nome para ${r.full_name}. Nada foi apagado.`);
+    }
+    return true;
+  }
+
+  // Apaga o repositório inteiro (código e site).
+  async apagarRepo(owner, repo) {
+    if (await this.conferirExclusao(owner, repo)) await this.req('DELETE', `/repos/${owner}/${repo}`);
   }
 
   // Lista os repositórios acessíveis pelo token que têm GitHub Pages ativo.

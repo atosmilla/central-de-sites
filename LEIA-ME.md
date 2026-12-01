@@ -8,7 +8,7 @@ Funciona no celular e no computador, de qualquer lugar.
 ## Primeiro acesso em cada aparelho
 
 1. Abra o endereço acima.
-2. Toque em **"Toque aqui para criar o token no GitHub"**. Os campos já vêm preenchidos (escopos `repo` e `workflow`).
+2. Toque em **"Toque aqui para criar o token no GitHub"**. Os campos já vêm preenchidos (escopos `repo`, `workflow` e `delete_repo`; o último é usado só pelo botão **✕ Não quis**, que apaga o repositório).
 3. Escolha a validade, toque em **Generate token** e copie o código `ghp_…`.
 4. Volte ao painel, cole o código e toque em **Entrar**.
 

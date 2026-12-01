@@ -1,7 +1,7 @@
 // Gera um print (640x400) de cada site público com GitHub Pages da conta.
 // Arquivo de saída: <dono>__<repo>.jpg  +  index.json com a data de cada print.
 import { chromium } from 'playwright-core';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const pasta = process.argv[2] || 'saida';
@@ -29,6 +29,14 @@ const alvos = repos
       : `https://${r.owner.login.toLowerCase()}.github.io/${r.name}/`,
   }));
 
+// Rodada completa: descarta prints de sites que não existem mais.
+if (!so.length) {
+  const nomes = new Set(alvos.map((a) => a.nome));
+  for (const arq of await readdir(pasta)) {
+    if (arq.endsWith('.jpg') && !nomes.has(arq.slice(0, -4))) await rm(join(pasta, arq));
+  }
+}
+
 console.log(`Sites encontrados: ${alvos.length}`);
 const navegador = await chromium.launch({ channel: 'chrome' }); // Chrome já instalado no GitHub
 const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 0.5 });
@@ -51,4 +59,8 @@ for (const alvo of alvos) {
 }
 
 await navegador.close();
+if (!so.length) {
+  const nomes = new Set(alvos.map((a) => a.nome));
+  indice = Object.fromEntries(Object.entries(indice).filter(([n]) => nomes.has(n)));
+}
 await writeFile(join(pasta, 'index.json'), JSON.stringify(indice, null, 2));
