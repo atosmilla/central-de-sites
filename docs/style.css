@@ -280,6 +280,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 }
 .cidade-btn:hover { color: var(--texto); border-color: var(--suave); }
 .cidade-btn.falta { border-style: dashed; border-color: var(--alerta); color: var(--alerta); }
+.cidade-btn.meu-site, .cidade-btn.meu-site:hover { display: inline-block; cursor: default; color: var(--suave); border-color: var(--borda); }
 .dica-cidade { margin: 0; color: var(--suave); font-size: 14px; }
 .escolha-cidades { display: flex; flex-wrap: wrap; gap: 8px; }
 .escolha-cidades .chip { display: inline-flex; flex-direction: row; align-items: center; cursor: pointer; }

@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010035';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010037';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -239,7 +239,7 @@ async function completarCidades() {
 // "pendente" = cliente ainda não confirmou; "cliente" = site já comprado.
 const CHAVE_CATEGORIA = 'central-de-sites:categoria';
 let categoria = (() => { try { return localStorage.getItem(CHAVE_CATEGORIA) || ''; } catch { return ''; } })();
-// "meu" = o seu próprio site: fica numa seção só dele, fora de Pendentes e Clientes.
+// "meu" = o seu próprio site: sempre o primeiro dos Fixados, em todas as abas, e fora da contagem delas.
 // "aguardando" = você mandou o site para o cliente e está esperando a resposta.
 const SITUACOES = ['pendente', 'aguardando', 'cliente', 'meu'];
 const situacaoDe = (s) => (SITUACOES.includes(s.situacao) ? s.situacao : 'pendente');
@@ -305,7 +305,7 @@ function filtrar() {
   const termo = $('#busca').value.trim().toLowerCase();
   let algum = false;
   document.querySelectorAll('#lista .grupo').forEach((grupo) => {
-    const daCidade = !cidadeAtiva || grupo.dataset.cidade === cidadeAtiva || grupo.matches('.grupo-meu, .grupo-fixados');
+    const daCidade = !cidadeAtiva || grupo.dataset.cidade === cidadeAtiva || grupo.matches('.grupo-fixados');
     let visiveis = 0;
     grupo.querySelectorAll('.site').forEach((el) => {
       const s = sites.find((x) => x.id === el.dataset.id);
@@ -330,7 +330,7 @@ function cartao(s) {
           <h3>${esc(s.cliente)}</h3>
           <div class="repo">${esc(s.id)}</div>
           <span class="pilula ${s.estado}">${ROTULO[s.estado] || s.estado}</span>
-          ${situacaoDe(s) === 'meu' ? '' : (s.cidade || '').trim()
+          ${situacaoDe(s) === 'meu' ? '<span class="cidade-btn meu-site">⭐ Meu site</span>' : (s.cidade || '').trim()
     ? `<button class="cidade-btn" data-acao="cidade" title="Mudar a cidade">📍 ${esc(s.cidade.trim())}</button>`
     : '<button class="cidade-btn falta" data-acao="cidade">📍 Adicionar cidade</button>'}
         </div>
@@ -375,24 +375,13 @@ function desenhar() {
     $('#lista').innerHTML = '<div class="vazio">Nenhum site no painel ainda.<br><br>Toque em <strong>+ Adicionar site</strong>.</div>';
     return;
   }
-  // Seu próprio site aparece sempre no topo, numa seção só dele.
-  const meus = sites.filter((s) => situacaoDe(s) === 'meu');
-  const secaoMeu = meus.length ? `
-    <section class="grupo grupo-meu" data-cidade="">
-      <h2 class="grupo-titulo">⭐ Meu site</h2>
-      <div class="grupo-sites">${meus.map(cartao).join('')}</div>
-    </section>` : '';
-
-  if (!lista.length) {
-    $('#lista').innerHTML = secaoMeu + ({
-      cliente: '<div class="vazio">Nenhum cliente confirmado ainda.<br><br>Em <strong>Aguardando</strong>, toque em <strong>✓ Virou cliente</strong> quando o cliente comprar o site.</div>',
-      aguardando: '<div class="vazio">Nenhum site aguardando resposta.<br><br>Em <strong>Pendentes</strong>, toque em <strong>📨 Enviei ao cliente</strong> quando mandar o site para ele ver.<br>Ou, ao adicionar um site, escolha <strong>Aguardando resposta</strong>.</div>',
-    }[categoria] || '<div class="vazio">Nenhum site pendente. 🎉<br><br>Sites novos que você adicionar aparecem aqui até o cliente confirmar.</div>');
-    return;
-  }
-
-  // Sites fixados da aba aberta: ficam no topo e saem da seção da cidade, para não repetir.
-  const fixados = lista.filter((s) => s.fixado).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
+  // Fixados: o seu site primeiro (em todas as abas) e depois os fixados da aba aberta,
+  // que saem da seção da cidade para não repetir.
+  const porNome = (a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR');
+  const fixados = [
+    ...sites.filter((s) => situacaoDe(s) === 'meu').sort(porNome),
+    ...lista.filter((s) => s.fixado).sort(porNome),
+  ];
   const soltos = lista.filter((s) => !s.fixado);
   const secaoFixados = fixados.length ? `
     <section class="grupo grupo-fixados" data-cidade="">
@@ -400,7 +389,15 @@ function desenhar() {
       <div class="grupo-sites">${fixados.map(cartao).join('')}</div>
     </section>` : '';
 
-  $('#lista').innerHTML = secaoMeu + secaoFixados + '<div class="vazio" id="sem-resultado" hidden></div>' + listaCidades(soltos).map((cidade) => {
+  if (!lista.length) {
+    $('#lista').innerHTML = secaoFixados + ({
+      cliente: '<div class="vazio">Nenhum cliente confirmado ainda.<br><br>Em <strong>Aguardando</strong>, toque em <strong>✓ Virou cliente</strong> quando o cliente comprar o site.</div>',
+      aguardando: '<div class="vazio">Nenhum site aguardando resposta.<br><br>Em <strong>Pendentes</strong>, toque em <strong>📨 Enviei ao cliente</strong> quando mandar o site para ele ver.<br>Ou, ao adicionar um site, escolha <strong>Aguardando resposta</strong>.</div>',
+    }[categoria] || '<div class="vazio">Nenhum site pendente. 🎉<br><br>Sites novos que você adicionar aparecem aqui até o cliente confirmar.</div>');
+    return;
+  }
+
+  $('#lista').innerHTML = secaoFixados + '<div class="vazio" id="sem-resultado" hidden></div>' + listaCidades(soltos).map((cidade) => {
     const daqui = soltos.filter((s) => cidadeDe(s) === cidade).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
     const fora = daqui.filter((s) => s.estado === 'desligado').length;
     return `
@@ -616,7 +613,7 @@ $('#lista').addEventListener('click', async (ev) => {
           <option value="pendente" ${situacaoDe(site) === 'pendente' ? 'selected' : ''}>Pendente (cliente ainda não confirmou)</option>
           <option value="aguardando" ${situacaoDe(site) === 'aguardando' ? 'selected' : ''}>Aguardando resposta do cliente</option>
           <option value="cliente" ${situacaoDe(site) === 'cliente' ? 'selected' : ''}>Cliente (site já comprado)</option>
-          <option value="meu" ${situacaoDe(site) === 'meu' ? 'selected' : ''}>Meu site (fica separado, no topo)</option>
+          <option value="meu" ${situacaoDe(site) === 'meu' ? 'selected' : ''}>Meu site (sempre fixado, em todas as abas)</option>
         </select></label>
         <datalist id="lista-cidades">${listaCidades(sites).filter((c) => c !== SEM_CIDADE).map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
         <label>Anotações (ex.: vencimento, contato, valor)<textarea name="notas" rows="4">${esc(site.notas)}</textarea></label>`,
