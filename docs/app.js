@@ -1,5 +1,5 @@
 // Interface do painel Central de Sites (roda 100% no navegador).
-import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010037';
+import { GitHub, Dados, verificarUrl, REPO_PAINEL } from './github.js?v=202612010042';
 
 const $ = (s) => document.querySelector(s);
 const CHAVE_TOKEN = 'central-de-sites:token';
@@ -219,7 +219,7 @@ async function descobrirCidade(url) {
 // Sites sem cidade: tenta descobrir sozinho (uma vez por abertura do painel).
 const jaTentado = new Set();
 async function completarCidades() {
-  for (const site of sites.filter((x) => !(x.cidade || '').trim() && x.url && situacaoDe(x) !== 'meu' && !jaTentado.has(x.id))) {
+  for (const site of sites.filter((x) => !(x.cidade || '').trim() && x.url && !semCidade(x) && !jaTentado.has(x.id))) {
     jaTentado.add(site.id);
     const cidade = await descobrirCidade(site.url);
     if (!cidade) continue;
@@ -241,13 +241,16 @@ const CHAVE_CATEGORIA = 'central-de-sites:categoria';
 let categoria = (() => { try { return localStorage.getItem(CHAVE_CATEGORIA) || ''; } catch { return ''; } })();
 // "meu" = o seu próprio site: sempre o primeiro dos Fixados, em todas as abas, e fora da contagem delas.
 // "aguardando" = você mandou o site para o cliente e está esperando a resposta.
-const SITUACOES = ['pendente', 'aguardando', 'cliente', 'meu'];
+// "produto" = um produto seu (ex.: Mesa Pronta). Não tem cidade, porque não é de um cliente.
+const SITUACOES = ['pendente', 'aguardando', 'cliente', 'produto', 'meu'];
+const semCidade = (s) => ['produto', 'meu'].includes(situacaoDe(s));
 const situacaoDe = (s) => (SITUACOES.includes(s.situacao) ? s.situacao : 'pendente');
-const NOME_SITUACAO = { pendente: 'Pendentes', aguardando: 'Aguardando resposta', cliente: 'Clientes', meu: 'Meu site' };
+const NOME_SITUACAO = { pendente: 'Pendentes', aguardando: 'Aguardando resposta', cliente: 'Clientes', produto: 'Produtos', meu: 'Meu site' };
 const HIST_SITUACAO = {
   pendente: ['pendente', 'Voltou para pendentes'],
   aguardando: ['aguardando', 'Enviado ao cliente: aguardando resposta'],
   cliente: ['confirmado', 'Virou cliente'],
+  produto: ['produto', 'Colocado em Produtos'],
   meu: ['meu', 'Marcado como meu site'],
 };
 const diasDesde = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000));
@@ -255,7 +258,7 @@ const contar = (c) => sites.filter((s) => situacaoDe(s) === c).length;
 const sitesDaCategoria = () => sites.filter((s) => situacaoDe(s) === categoria);
 
 function desenharCategorias() {
-  if (!['pendente', 'aguardando', 'cliente'].includes(categoria)) categoria = contar('cliente') ? 'cliente' : 'pendente';
+  if (!['pendente', 'aguardando', 'cliente', 'produto'].includes(categoria)) categoria = contar('cliente') ? 'cliente' : 'pendente';
   document.querySelectorAll('#categorias .categoria').forEach((b) => {
     const ativa = b.dataset.categoria === categoria;
     b.classList.toggle('ativa', ativa);
@@ -281,6 +284,11 @@ const ordenarCidades = (a, b) => (a === SEM_CIDADE) - (b === SEM_CIDADE) || a.lo
 const listaCidades = (lista = sitesDaCategoria()) => [...new Set(lista.map(cidadeDe))].sort(ordenarCidades);
 
 function desenharChips() {
+  if (categoria === 'produto') { // produtos não são separados por cidade
+    cidadeAtiva = '';
+    $('#cidades').hidden = true;
+    return;
+  }
   const cidades = listaCidades();
   if (cidadeAtiva && !cidades.includes(cidadeAtiva)) cidadeAtiva = '';
   // Só vale a pena mostrar os filtros quando há mais de uma cidade.
@@ -330,7 +338,7 @@ function cartao(s) {
           <h3>${esc(s.cliente)}</h3>
           <div class="repo">${esc(s.id)}</div>
           <span class="pilula ${s.estado}">${ROTULO[s.estado] || s.estado}</span>
-          ${situacaoDe(s) === 'meu' ? '<span class="cidade-btn meu-site">⭐ Meu site</span>' : (s.cidade || '').trim()
+          ${situacaoDe(s) === 'meu' ? '<span class="cidade-btn meu-site">⭐ Meu site</span>' : semCidade(s) ? '<span class="cidade-btn meu-site">📦 Produto</span>' : (s.cidade || '').trim()
     ? `<button class="cidade-btn" data-acao="cidade" title="Mudar a cidade">📍 ${esc(s.cidade.trim())}</button>`
     : '<button class="cidade-btn falta" data-acao="cidade">📍 Adicionar cidade</button>'}
         </div>
@@ -349,10 +357,12 @@ function cartao(s) {
       ${s.oferecer ? `<button class="site-notas site-oferecer" data-acao="anotar" title="Editar anotação"><strong>💡 Oferecer</strong>\n${esc(s.oferecer)}</button>` : ''}
       ${s.notas ? `<button class="site-notas" data-acao="anotar" title="Editar anotação">${esc(s.notas)}</button>` : ''}
       <div class="site-rodape">
-        ${{ pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>',
+        ${{ pendente: '<button class="btn pequeno" data-acao="aguardar">📨 Enviei ao cliente</button>'
+      + '<button class="btn pequeno" data-acao="produto">📦 É produto</button>',
     aguardando: '<button class="btn pequeno confirmar" data-acao="confirmar">✓ Virou cliente</button>'
       + '<button class="btn pequeno nao-quis" data-acao="nao-quis">✕ Não quis</button>',
-    cliente: '<button class="btn pequeno" data-acao="desconfirmar">↩ Voltar p/ pendentes</button>' }[situacaoDe(s)] || ''}
+    cliente: '<button class="btn pequeno" data-acao="desconfirmar">↩ Voltar p/ pendentes</button>',
+    produto: '<button class="btn pequeno" data-acao="desconfirmar">↩ Voltar p/ pendentes</button>' }[situacaoDe(s)] || ''}
         ${situacaoDe(s) === 'meu' ? '' : `<button class="btn pequeno ${s.fixado ? 'fixado' : ''}" data-acao="fixar">📌 ${s.fixado ? 'Desafixar' : 'Fixar'}</button>`}
         <button class="btn pequeno" data-acao="anotar">📝 Anotar</button>
         <button class="btn pequeno" data-acao="editar">Editar</button>
@@ -391,14 +401,15 @@ function desenhar() {
 
   if (!lista.length) {
     $('#lista').innerHTML = secaoFixados + ({
+      produto: '<div class="vazio">Nenhum produto ainda.<br><br>Em <strong>Pendentes</strong>, toque em <strong>📦 É produto</strong>.<br>Ou toque em <strong>+ Adicionar site</strong> e escolha <strong>Produtos</strong>.</div>',
       cliente: '<div class="vazio">Nenhum cliente confirmado ainda.<br><br>Em <strong>Aguardando</strong>, toque em <strong>✓ Virou cliente</strong> quando o cliente comprar o site.</div>',
       aguardando: '<div class="vazio">Nenhum site aguardando resposta.<br><br>Em <strong>Pendentes</strong>, toque em <strong>📨 Enviei ao cliente</strong> quando mandar o site para ele ver.<br>Ou, ao adicionar um site, escolha <strong>Aguardando resposta</strong>.</div>',
     }[categoria] || '<div class="vazio">Nenhum site pendente. 🎉<br><br>Sites novos que você adicionar aparecem aqui até o cliente confirmar.</div>');
     return;
   }
 
-  $('#lista').innerHTML = secaoFixados + '<div class="vazio" id="sem-resultado" hidden></div>' + listaCidades(soltos).map((cidade) => {
-    const daqui = soltos.filter((s) => cidadeDe(s) === cidade).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
+  $('#lista').innerHTML = secaoFixados + '<div class="vazio" id="sem-resultado" hidden></div>' + (categoria === 'produto' ? (soltos.length ? ['📦 Produtos'] : []) : listaCidades(soltos)).map((cidade) => {
+    const daqui = soltos.filter((s) => categoria === 'produto' || cidadeDe(s) === cidade).sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'));
     const fora = daqui.filter((s) => s.estado === 'desligado').length;
     return `
     <section class="grupo" data-cidade="${esc(cidade)}">
@@ -457,6 +468,14 @@ $('#lista').addEventListener('click', async (ev) => {
     } catch (e) { toast(e.message, true); alvo.disabled = false; }
   }
 
+  if (acao === 'produto') {
+    alvo.disabled = true;
+    try {
+      await mudarSituacao(site, 'produto');
+      toast(`📦 ${site.cliente} foi para Produtos.`);
+    } catch (e) { toast(e.message, true); alvo.disabled = false; }
+  }
+
   if (acao === 'fixar') {
     alvo.disabled = true;
     const fixado = !site.fixado;
@@ -468,7 +487,7 @@ $('#lista').addEventListener('click', async (ev) => {
       });
       site.fixado = fixado;
       desenhar();
-      toast(fixado ? `📌 ${site.cliente} fixado no topo.` : `${site.cliente} voltou para a seção da cidade.`);
+      toast(fixado ? `📌 ${site.cliente} fixado no topo.` : `${site.cliente} não está mais fixado.`);
     } catch (e) { toast(e.message, true); alvo.disabled = false; }
   }
 
@@ -613,6 +632,7 @@ $('#lista').addEventListener('click', async (ev) => {
           <option value="pendente" ${situacaoDe(site) === 'pendente' ? 'selected' : ''}>Pendente (cliente ainda não confirmou)</option>
           <option value="aguardando" ${situacaoDe(site) === 'aguardando' ? 'selected' : ''}>Aguardando resposta do cliente</option>
           <option value="cliente" ${situacaoDe(site) === 'cliente' ? 'selected' : ''}>Cliente (site já comprado)</option>
+          <option value="produto" ${situacaoDe(site) === 'produto' ? 'selected' : ''}>Produto meu (aba Produtos)</option>
           <option value="meu" ${situacaoDe(site) === 'meu' ? 'selected' : ''}>Meu site (sempre fixado, em todas as abas)</option>
         </select></label>
         <datalist id="lista-cidades">${listaCidades(sites).filter((c) => c !== SEM_CIDADE).map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -719,6 +739,7 @@ $('#btn-adicionar').addEventListener('click', async () => {
         <option value="pendente" ${categoria === 'pendente' ? 'selected' : ''}>Pendentes</option>
         <option value="aguardando" ${categoria === 'aguardando' ? 'selected' : ''}>Aguardando resposta (já mandei ao cliente)</option>
         <option value="cliente" ${categoria === 'cliente' ? 'selected' : ''}>Clientes (já comprou)</option>
+        <option value="produto" ${categoria === 'produto' ? 'selected' : ''}>Produtos (é um produto meu)</option>
       </select></label>`,
     aoAbrir: () => {
       const jaTem = new Set(dados.dados.sites.map((s) => s.id));
@@ -743,7 +764,7 @@ $('#btn-adicionar').addEventListener('click', async () => {
     if (owner && repo) alvos.push({ owner, repo });
     else toast('Formato manual inválido. Use dono/nome.', true);
   }
-  const destino = ['aguardando', 'cliente'].includes(f.get('destino')) ? f.get('destino') : 'pendente';
+  const destino = ['aguardando', 'cliente', 'produto'].includes(f.get('destino')) ? f.get('destino') : 'pendente';
   const novos = [];
   for (const r of alvos) {
     try {
@@ -753,8 +774,8 @@ $('#btn-adicionar').addEventListener('click', async () => {
     } catch (e) { toast(`${r.owner}/${r.repo}: ${e.message}`, true); }
   }
   if (!novos.length) return;
-  toast('Procurando a cidade no site…');
-  await Promise.all(novos.map(async (n) => { n.cidade = await descobrirCidade(n.url); }));
+  if (destino !== 'produto') toast('Procurando a cidade no site…');
+  if (destino !== 'produto') await Promise.all(novos.map(async (n) => { n.cidade = await descobrirCidade(n.url); }));
   try {
     await dados.alterar(`Adiciona ${novos.length} site(s)`, (d) => {
       for (const n of novos) {
@@ -772,7 +793,7 @@ $('#btn-adicionar').addEventListener('click', async () => {
       }
     });
     const cidades = novos.map((n) => n.cidade).filter(Boolean);
-    toast(`${novos.length} site(s) adicionado(s) em ${NOME_SITUACAO[destino]}.${cidades.length ? ` 📍 ${[...new Set(cidades)].join(', ')}` : ' Cidade não encontrada: toque em Editar para escolher.'}`);
+    toast(`${novos.length} site(s) adicionado(s) em ${NOME_SITUACAO[destino]}.${destino === 'produto' ? '' : cidades.length ? ` 📍 ${[...new Set(cidades)].join(', ')}` : ' Cidade não encontrada: toque em Editar para escolher.'}`);
     await carregarSites();
     toast('🖼 Tirando o print… aparece sozinho em 1 minuto, mais ou menos.');
     tirarPrints(novos).then((ok) => ok && toast('🖼 Print pronto!')).catch(() => {});
@@ -780,7 +801,7 @@ $('#btn-adicionar').addEventListener('click', async () => {
 });
 
 // ---------- Histórico ----------
-const NOME_ACAO = { ligar: '🟢 Ligar', desligar: '🔴 Desligar', adicionado: '➕ Adicionado', removido: '➖ Removido', confirmado: '⭐ Virou cliente', pendente: '↩ Voltou p/ pendentes', meu: '⭐ Meu site', aguardando: '📨 Aguardando resposta' };
+const NOME_ACAO = { ligar: '🟢 Ligar', desligar: '🔴 Desligar', adicionado: '➕ Adicionado', removido: '➖ Removido', confirmado: '⭐ Virou cliente', pendente: '↩ Voltou p/ pendentes', meu: '⭐ Meu site', aguardando: '📨 Aguardando resposta', produto: '📦 Foi p/ Produtos' };
 async function carregarHistorico() {
   try { await dados.carregar(); } catch (e) { toast(e.message, true); }
   const h = dados.dados.historico.slice(0, 200);

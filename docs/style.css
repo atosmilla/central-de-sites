@@ -12,6 +12,8 @@
   --off-fundo: #fee2e2;
   --alerta: #b45309;
   --alerta-fundo: #fef3c7;
+  --produto: #7c3aed;
+  --produto-fundo: #ede9fe;
   --sombra: 0 1px 2px rgb(0 0 0 / .05), 0 2px 8px rgb(0 0 0 / .04);
   --raio: 12px;
   color-scheme: light;
@@ -30,6 +32,8 @@
     --off-fundo: #3a1717;
     --alerta: #fbbf24;
     --alerta-fundo: #3a2c0d;
+    --produto: #c4b5fd;
+    --produto-fundo: #2e2350;
     --sombra: none;
     color-scheme: dark;
   }
@@ -255,7 +259,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 
 /* Pendentes x Clientes */
 .categorias {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; margin-bottom: 18px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 5px; margin-bottom: 18px;
   background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio);
 }
 .categoria {
@@ -290,6 +294,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .passos { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
 .passos a { color: var(--primario); }
 .btn.fixado { border-color: var(--primario); color: var(--primario); }
+.categoria[data-categoria="produto"].ativa .categoria-n { background: var(--produto-fundo); color: var(--produto); }
 .btn.nao-quis { border-color: var(--off); color: var(--off); }
 .espera { color: var(--primario); }
 .btn.confirmar { border-color: var(--ok); color: var(--ok); }
@@ -298,7 +303,8 @@ dialog select {
   border: 1px solid var(--borda); background: var(--bg); color: var(--texto);
 }
 @media (max-width: 700px) {
-  .categoria { padding: 8px 8px; }
+  .categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .categoria { padding: 8px 10px; }
   .categoria strong { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
   .categoria small { font-size: 11.5px; line-height: 1.25; }
   dialog select { font-size: 16px; }
