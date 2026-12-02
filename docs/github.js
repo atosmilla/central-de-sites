@@ -153,6 +153,9 @@ export class GitHub {
     const body = { build_type: 'legacy', source: { branch: BRANCH_MANUTENCAO, path: '/' } };
     if (original.cname) body.cname = original.cname;
     await this.req('PUT', `/repos/${owner}/${repo}/pages`, body);
+    // Só trocar a configuração não basta: o GitHub nem sempre publica sozinho
+    // (ex.: sites que usavam GitHub Actions). Então pedimos a publicação.
+    await this.pedirPublicacao(owner, repo);
 
     return { jaEstava: false, original };
   }
@@ -174,7 +177,9 @@ export class GitHub {
     if (original.cname) body.cname = original.cname;
     await this.req('PUT', `/repos/${owner}/${repo}/pages`, body);
 
-    if (original.https_enforced) {
+    if (original.build_type !== 'workflow') await this.pedirPublicacao(owner, repo);
+
+    if (original.https_enforced && !(await this.pages(owner, repo))?.https_enforced) {
       try { await this.req('PUT', `/repos/${owner}/${repo}/pages`, { https_enforced: true }); }
       catch { avisos.push('Não consegui reativar o "Enforce HTTPS" agora; o GitHub pode estar gerando o certificado. Confira em alguns minutos.'); }
     }
@@ -187,6 +192,16 @@ export class GitHub {
     try { await this.req('DELETE', `/repos/${owner}/${repo}/git/refs/heads/${BRANCH_MANUTENCAO}`); } catch { /* não é grave */ }
 
     return { jaEstava: false, avisos };
+  }
+
+  // Pede ao GitHub para publicar o site agora (com até 3 tentativas).
+  async pedirPublicacao(owner, repo) {
+    for (let i = 0; ; i++) {
+      try { return await this.req('POST', `/repos/${owner}/${repo}/pages/builds`); } catch (e) {
+        if (i >= 2) throw new Error(`O GitHub não aceitou publicar a mudança (${e.message}). Tente de novo em 1 minuto.`);
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
   }
 
   // Pede ao GitHub para tirar novos prints dos sites (workflow previas.yml do painel).
@@ -208,18 +223,15 @@ export class GitHub {
   }
 
   // Para sites publicados via GitHub Actions: roda de novo o último deploy que deu certo.
+  // Ignora a publicação automática do GitHub ("pages build and deployment"), que é a
+  // da página de manutenção: rodar essa de novo deixaria o site em manutenção.
   async republicarWorkflow(owner, repo) {
-    const deps = await this.req('GET', `/repos/${owner}/${repo}/deployments?environment=github-pages&per_page=5`);
-    for (const dep of deps) {
-      const runs = await this.req('GET', `/repos/${owner}/${repo}/actions/runs?head_sha=${dep.sha}&per_page=20`);
-      const candidatos = (runs.workflow_runs || []).filter((r) => r.conclusion === 'success');
-      const run = candidatos.find((r) => /pages|deploy|site|publish/i.test(`${r.name} ${r.path}`)) || candidatos[0];
-      if (run) {
-        await this.req('POST', `/repos/${owner}/${repo}/actions/runs/${run.id}/rerun`);
-        return true;
-      }
-    }
-    return false;
+    const runs = await this.req('GET', `/repos/${owner}/${repo}/actions/runs?status=success&per_page=30`);
+    const candidatos = (runs.workflow_runs || []).filter((r) => r.event !== 'dynamic' && !/^pages build and deployment$/i.test(r.name));
+    const run = candidatos.find((r) => /pages|deploy|site|publi/i.test(`${r.name} ${r.path}`)) || candidatos[0];
+    if (!run) return false;
+    await this.req('POST', `/repos/${owner}/${repo}/actions/runs/${run.id}/rerun`);
+    return true;
   }
 }
 
