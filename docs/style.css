@@ -68,7 +68,7 @@ a:hover { text-decoration: underline; }
 .conta { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 14px; }
 .conta img { width: 28px; height: 28px; border-radius: 50%; }
 
-main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+main { max-width: 1200px; margin: 0 auto; padding: 24px; overflow-x: clip; }
 
 .aviso {
   background: var(--alerta-fundo); color: var(--alerta);
@@ -306,12 +306,25 @@ dialog select {
   border: 1px solid var(--borda); background: var(--bg); color: var(--texto);
 }
 @media (max-width: 700px) {
-  .categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .categoria { padding: 8px 10px; }
-  .categoria strong { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
-  .categoria small { font-size: 11.5px; line-height: 1.25; }
+  /* No celular aparece uma página por vez; troca arrastando o dedo ou tocando nas bolinhas. */
+  .categorias { grid-template-columns: minmax(0, 1fr); margin-bottom: 4px; }
+  .categoria:not(.ativa) { display: none; }
+  .categoria { padding: 10px; text-align: center; align-items: center; }
+  .pontos { display: flex; justify-content: center; margin-bottom: 10px; }
   dialog select { font-size: 16px; }
 }
+
+.pontos { display: none; }
+.pontos button {
+  width: 32px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center;
+}
+.pontos button::before {
+  content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--borda);
+  transition: width .2s, background .2s;
+}
+.pontos button.ativo::before { width: 22px; background: var(--suave); }
+@media (max-width: 700px) { .pontos { display: flex; } }
 
 /* Telas muito estreitas (celular pequeno, janela lateral) */
 @media (max-width: 400px) {

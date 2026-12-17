@@ -265,6 +265,7 @@ function desenharCategorias() {
     b.setAttribute('aria-selected', String(ativa));
     b.querySelector('.categoria-n').textContent = contar(b.dataset.categoria);
   });
+  document.querySelectorAll('#pontos button').forEach((b) => b.classList.toggle('ativo', b.dataset.categoria === categoria));
 }
 
 function irParaCategoria(nova) {
@@ -275,54 +276,86 @@ function irParaCategoria(nova) {
   return true;
 }
 
+$('#pontos').addEventListener('click', (ev) => irParaCategoria(ev.target.closest('button')?.dataset.categoria));
+
 $('#categorias').addEventListener('click', (ev) => {
   const b = ev.target.closest('.categoria');
   if (b) irParaCategoria(b.dataset.categoria);
 });
 
-// Arrastar o dedo para o lado troca de aba: para a direita vai para a próxima
-// (Pendentes → Aguardando → Clientes → Produtos), para a esquerda volta.
+// Arrastar o dedo para o lado vira a página: a tela acompanha o dedo. Para a esquerda vai
+// para a próxima (Pendentes → Aguardando → Clientes → Produtos), para a direita volta.
+const folha = $('#aba-sites');
+const ORDEM = [...document.querySelectorAll('#categorias .categoria')].map((b) => b.dataset.categoria);
+const vizinha = (dx) => ORDEM[ORDEM.indexOf(categoria) + (dx < 0 ? 1 : -1)];
+const moverFolha = (x) => { folha.style.transform = x ? `translateX(${x}px)` : ''; };
 let gesto = null;
-function trocarSeArrastou(t) {
-  const dx = t.clientX - gesto.x, dy = t.clientY - gesto.y;
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-  gesto = null; // no máximo uma aba por arrastada
-  const ordem = [...document.querySelectorAll('#categorias .categoria')].map((b) => b.dataset.categoria);
-  if (!irParaCategoria(ordem[ordem.indexOf(categoria) + (dx > 0 ? 1 : -1)])) return;
-  if ($('#categorias').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+let virando = false;
+
+async function animarFolha(de, para, ms, easing) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    $('#lista').animate([{ opacity: 0.3, transform: `translateX(${dx > 0 ? -28 : 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    const a = folha.animate([{ transform: `translateX(${de}px)` }, { transform: `translateX(${para}px)` }], { duration: ms, easing, fill: 'forwards' });
+    await Promise.race([a.finished, new Promise((r) => setTimeout(r, ms + 120))]);
+    moverFolha(para);
+    a.cancel();
+  } else moverFolha(para);
+}
+
+async function soltar(g) {
+  const nova = vizinha(g.dx);
+  const vira = nova && (Math.abs(g.dx) > Math.min(90, window.innerWidth * 0.25) || (Math.abs(g.dx) > 30 && g.vel * Math.sign(g.dx) > 0.4));
+  virando = true;
+  try {
+    if (!vira) { await animarFolha(g.x, 0, 200, 'ease-out'); return; }
+    const fora = Math.sign(g.dx) * window.innerWidth;
+    await animarFolha(g.x, fora, 170, 'ease-in');
+    irParaCategoria(nova);
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    await animarFolha(-fora, 0, 260, 'cubic-bezier(.2, .8, .3, 1)');
+  } finally {
+    moverFolha(0);
+    virando = false;
   }
 }
+
 document.addEventListener('touchstart', (ev) => {
+  if (virando) return;
+  if (gesto?.deLado) moverFolha(0);
   gesto = null;
-  if (ev.touches.length !== 1 || !dados || $('#aba-sites').hidden || $('#modal').open) return;
+  if (ev.touches.length !== 1 || !dados || folha.hidden || $('#modal').open) return;
   if (ev.target.closest('input, textarea, select, .chave, .cidades')) return;
   const t = ev.touches[0];
   // As beiradas ficam livres para o gesto de voltar do próprio celular.
   if (t.clientX < 16 || t.clientX > window.innerWidth - 16) return;
-  gesto = { x: t.clientX, y: t.clientY, deLado: false };
+  gesto = { x0: t.clientX, y0: t.clientY, deLado: false, dx: 0, x: 0, vel: 0, quando: ev.timeStamp };
 }, { passive: true });
-// Troca durante o movimento, sem esperar o dedo soltar: o Safari às vezes cancela o toque antes do fim.
 document.addEventListener('touchmove', (ev) => {
   if (!gesto) return;
-  if (ev.touches.length !== 1) { gesto = null; return; }
+  if (ev.touches.length !== 1) { gesto = null; moverFolha(0); return; }
   const t = ev.touches[0];
+  const dx = t.clientX - gesto.x0;
   if (!gesto.deLado) {
     // Só decide se é rolagem ou arrastada depois de o dedo andar um pouco: o começo sai torto.
-    const dx = Math.abs(t.clientX - gesto.x), dy = Math.abs(t.clientY - gesto.y);
+    const dy = t.clientY - gesto.y0;
     if (Math.hypot(dx, dy) < 20) return;
-    if (dy > dx) { gesto = null; return; }
+    if (Math.abs(dy) > Math.abs(dx)) { gesto = null; return; }
     gesto.deLado = true;
   }
   if (ev.cancelable) ev.preventDefault();
-  trocarSeArrastou(t);
+  gesto.vel = (dx - gesto.dx) / Math.max(1, ev.timeStamp - gesto.quando);
+  gesto.quando = ev.timeStamp;
+  gesto.dx = dx;
+  gesto.x = vizinha(dx) ? dx : dx / 4; // na primeira e na última página, a tela resiste
+  moverFolha(gesto.x);
 }, { passive: false });
-document.addEventListener('touchcancel', () => { gesto = null; });
-document.addEventListener('touchend', (ev) => {
-  if (gesto) trocarSeArrastou(ev.changedTouches[0]);
-  gesto = null;
-});
+// touchcancel conta como soltar: o Safari às vezes cancela o toque antes do fim.
+for (const fim of ['touchend', 'touchcancel']) {
+  document.addEventListener(fim, () => {
+    const g = gesto;
+    gesto = null;
+    if (g?.deLado) soltar(g);
+  });
+}
 
 // ---------- Cidades (seções) ----------
 const SEM_CIDADE = 'Sem cidade';

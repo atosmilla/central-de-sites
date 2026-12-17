@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Central de Sites">
   <title>Central de Sites</title>
-  <link rel="stylesheet" href="style.css?v=202612162135">
+  <link rel="stylesheet" href="style.css?v=202612162150">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icone.png">
 </head>
@@ -63,6 +63,12 @@
           <small>o que eu vendo</small>
         </button>
       </nav>
+      <div class="pontos" id="pontos">
+        <button data-categoria="pendente" aria-label="Pendentes"></button>
+        <button data-categoria="aguardando" aria-label="Aguardando"></button>
+        <button data-categoria="cliente" aria-label="Clientes"></button>
+        <button data-categoria="produto" aria-label="Produtos"></button>
+      </div>
       <div class="resumo">
         <div class="cartao-num"><span id="n-total">0</span><small>sites</small></div>
         <div class="cartao-num ok"><span id="n-ligados">0</span><small>no ar</small></div>
@@ -100,6 +106,6 @@
   </dialog>
 
   <div id="toasts"></div>
-  <script src="app.js?v=202612162135" type="module"></script>
+  <script src="app.js?v=202612162150" type="module"></script>
 </body>
 </html>
