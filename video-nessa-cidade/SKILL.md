@@ -1,0 +1,89 @@
+---
+name: video-nessa-cidade
+description: Cria vídeos curtos virais no estilo "Nessa cidade, todos são obrigados a..." de ponta a ponta — roteiro com regra absurda e plot twist, animação 3D de bonecos em blocos estilo Roblox, narração em português, legenda sincronizada, trilha e efeitos — e entrega o MP4 9:16 pronto pra Shorts, Reels e TikTok, de graça e rodando no computador. Use sempre que o usuário pedir um vídeo "nessa cidade", "nesse mundo", "desse tipo", história com plot twist, animação roblox, short de historinha, vídeo narrado pra TikTok/Reels/Shorts, ou quando mandar uma premissa ("uma cidade onde ninguém pode dormir") e quiser ver isso em vídeo — mesmo que ele não diga a palavra skill. Também vale para "faz mais um", "faz uma série desses" e para pedir só o roteiro nesse formato.
+---
+
+# Vídeo "Nessa cidade..."
+
+Transforma uma ideia (ou nenhuma) em um Short pronto: `historia.mp4`, 1080x1920, 30 fps, com voz, legenda, música e efeitos. O render de 40 s leva menos de 1 minuto.
+
+## Fluxo
+
+Trabalhe nesta ordem. Cada etapa é mais cara de refazer que a anterior, por isso o roteiro vem antes da animação e a prévia antes do render.
+
+### 1. Entenda o pedido, sem entrevistar
+
+Use o que o usuário deu e decida o resto: sem tema, invente; sem duração, faça o formato curto (~40 s); sem pasta, salve em `videos/<slug>/` dentro do diretório atual. A pessoa quer ver um vídeo, e é muito mais fácil pra ela reagir a um pronto do que responder perguntas. Só pergunte se o pedido for contraditório.
+
+Se ele mandar o link de um vídeo de referência, assista e extraia a regra, o ritmo e o tipo de twist antes de escrever.
+
+### 2. Escreva o roteiro
+
+Leia [references/roteiro.md](references/roteiro.md) inteiro. Ele tem a fórmula dos 7 tempos, os tipos de twist e o teste de qualidade. É a etapa que decide se o vídeo presta, gaste seu esforço aqui: 6 premissas com twist, escolha a melhor, escreva, passe pelos 6 testes do fim do guia.
+
+História sempre original. O formato é livre pra usar; a história de outro criador não.
+
+Se o usuário pediu **só o roteiro**, entregue o texto e pare aqui.
+
+### 3. Monte o storyboard
+
+Leia [references/storyboard.md](references/storyboard.md) e quebre o roteiro em cenas num arquivo `<slug>.json`. Uma cena = um plano = 4 a 10 palavras. Um vídeo de 40 s tem de 16 a 20 cenas. Pense como diretor: em cada trecho, o que a pessoa precisa *ver* pra entender com o som desligado?
+
+`exemplos/boa-noite-lua.json` é um vídeo completo que funciona; copie a estrutura dele.
+
+### 4. Olhe a prévia antes de renderizar
+
+```bash
+python <pasta-desta-skill>/scripts/make_video.py <slug>.json --previa
+```
+
+Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva `<slug>-previa-N.jpg`, uma folha com um quadro de cada cena, numerada. **Abra as imagens com Read e olhe de verdade.** JSON que roda não é vídeo bom. Procure:
+
+- personagem cortado, fora do quadro, de costas sem querer ou dentro de uma parede
+- rosto escuro demais à noite (falta uma entrada em `luzes`)
+- expressão que contradiz a narração
+- duas cenas seguidas quase iguais
+- cena com mais de 4 s na lista de tempos (divida)
+- o plano do twist: é o mais forte do vídeo? Se não, refaça só ele
+
+Corrija o JSON e rode a prévia de novo. Uma ou duas voltas costumam bastar.
+
+### 5. Renderize
+
+```bash
+python <pasta-desta-skill>/scripts/make_video.py <slug>.json --out <slug>.mp4
+```
+
+No Mac e no Linux, troque `python` por `python3` nos comandos. Na primeira vez numa máquina o script cria sozinho um ambiente em `~/.claude/skills-env/video-nessa-cidade` e instala o que precisa. Requisitos: Python 3.10+, Edge ou Chrome instalado e internet (a voz é o edge-tts, gratuito; o texto da narração é enviado ao serviço de voz da Microsoft).
+
+### 6. Entregue
+
+Mande o MP4 pro usuário (com SendUserFile, se existir) junto com:
+- o **título** no padrão do gênero (minúsculas, sem entregar o twist)
+- a **descrição** com 3 a 5 hashtags
+- a duração e, em uma linha, qual é o twist
+
+Apague as `*-previa-*.jpg`. Deixe o `.json`: é com ele que se faz ajuste depois ("troca o final", "voz de mulher", "mais devagar") sem refazer o resto.
+
+Postar o vídeo em qualquer rede é outra ação: só se o usuário pedir.
+
+## Pedidos comuns depois do primeiro vídeo
+
+| Pedido | O que mexer |
+|---|---|
+| "muda o final / essa frase" | o `fala` das cenas afetadas, prévia, render |
+| "voz de mulher" | `"voz": "pt-BR-FranciscaNeural"` |
+| "tá rápido / devagar" | `"velocidade"`, entre `+5%` e `+25%` |
+| "mais longo, 2 minutos" | formato longo do guia de roteiro, 40 a 50 cenas |
+| "põe essa música" | `"musica": "caminho/do/arquivo.mp3"` |
+| "em inglês" | roteiro em inglês + uma voz `en-US-*` (ex.: `en-US-AndrewNeural`) |
+| "faz uma série de 5" | 5 premissas com tipos de twist diferentes; um JSON e um MP4 por história |
+| "quero um monstro/objeto que não existe" | seção "Quando falta alguma coisa no motor" do guia de storyboard |
+
+## Arquivos
+
+- `references/roteiro.md` — como escrever a história
+- `references/storyboard.md` — todos os campos do JSON, cenários, ações, rostos, câmeras
+- `scripts/make_video.py` — voz, alinhamento das legendas, trilha, render, MP4 (`--checar`, `--previa`)
+- `assets/engine.js` — o motor 3D
+- `exemplos/` — um storyboard completo e o MP4 que ele gera

@@ -1,0 +1,146 @@
+{
+  "titulo": "nessa cidade todos precisam dar boa noite pra lua",
+  "voz": "pt-BR-AntonioNeural",
+  "velocidade": "+18%",
+  "musica": "misterio",
+  "personagens": {
+    "beto": {"idade": "crianca", "pele": "#e0a07a", "camisa": "#22c55e", "calca": "#1e3a8a", "cabelo": "espetado", "cor_cabelo": "#3b2416", "bermuda": true},
+    "vo": {"idade": "idoso", "pele": "#f1c7a3", "camisa": "#8b6f47", "calca": "#3f3f46", "cabelo": "careca", "manga_longa": true, "acessorios": ["oculos", "bigode"]},
+    "coisa": {"tipo": "monstro", "escala": 2.6, "olhos": "#fff6b0"}
+  },
+  "cenas": [
+    {
+      "fala": "Nessa cidade, todos precisam dar boa noite pra lua,",
+      "cenario": "cidade", "hora": "noite",
+      "atores": [{"quem": "beto", "pos": [2.6, 0.5], "olha": 0, "acao": "parado", "cara": "desconfiado"}],
+      "multidao": {"n": 9, "acao": "olhar_cima", "olha": 0, "cara": "medo"},
+      "objetos": [{"forma": "esfera", "pos": [-1, 13, -34], "tam": [8, 8, 8], "cor": "#fff6c8", "brilha": true}],
+      "camera": {"plano": "aberto", "alvo": [0, 0, -5], "mov": "aproxima", "olhar_y": 2.5},
+      "sfx": ["sino"]
+    },
+    {
+      "fala": "porque se alguém esquecer, ela desce pra procurar essa pessoa.",
+      "cenario": "cidade", "hora": "noite", "efeito": "tremer",
+      "atores": [{"quem": "coisa", "pos": [0, -20], "olha": 0, "acao": "surgir"}],
+      "camera": {"plano": "baixo", "alvo": "coisa", "mov": "aproxima"},
+      "sfx": ["boom"]
+    },
+    {
+      "fala": "Por causa disso, às nove em ponto,",
+      "cenario": "rua_casas", "hora": "noite",
+      "multidao": {"n": 10, "acao": "andar", "distancia": 4, "largura": 3},
+      "camera": {"plano": "aberto", "alvo": [0, 0, -9], "mov": "desce"}
+    },
+    {
+      "fala": "a cidade inteira sai de casa e grita: boa noite, lua!",
+      "cenario": "rua_casas", "hora": "noite",
+      "multidao": {"n": 12, "acao": "gritar", "olha": 0, "cara": "choque", "largura": 3},
+      "camera": {"plano": "aberto", "alvo": [0, 0, -7], "mov": "soco"},
+      "sfx": ["whoosh"]
+    },
+    {
+      "fala": "O Beto achava isso ridículo.",
+      "cenario": "rua_casas", "hora": "noite",
+      "atores": [{"quem": "beto", "pos": [0, 0], "olha": 0, "acao": "parado", "cara": "desconfiado"}],
+      "multidao": {"n": 7, "acao": "gritar", "olha": 0, "cara": "choque", "largura": 3},
+      "luzes": [{"pos": [0, 3, 3], "cor": "#cfe0ff", "forca": 0.8}],
+      "camera": {"plano": "medio", "alvo": "beto", "mov": "soco"}
+    },
+    {
+      "fala": "Então uma noite, ele ficou calado de propósito.",
+      "cenario": "quarto", "hora": "noite",
+      "atores": [{"quem": "beto", "pos": [0.5, -0.5], "olha": 0, "acao": "sentar", "cara": "sorriso_mau"}],
+      "luzes": [{"pos": [0, 4, 2], "cor": "#ffd9a0", "forca": 1}],
+      "camera": {"plano": "perto", "alvo": "beto", "mov": "aproxima"}
+    },
+    {
+      "fala": "Ele esperou uma hora,",
+      "cenario": "quarto", "hora": "noite",
+      "atores": [{"quem": "beto", "pos": [0.5, -0.5], "olha": 0, "acao": "olhar_volta", "cara": "desconfiado"}],
+      "luzes": [{"pos": [0, 4, 2], "cor": "#ffd9a0", "forca": 1}],
+      "camera": {"plano": "medio", "alvo": "beto", "mov": "orbita"},
+      "sfx": ["batida"]
+    },
+    {
+      "fala": "e não aconteceu nada.",
+      "cenario": "quarto", "hora": "noite",
+      "atores": [{"quem": "beto", "pos": [0.5, -0.5], "olha": 0, "acao": "rir", "cara": "rindo"}],
+      "luzes": [{"pos": [0, 4, 2], "cor": "#ffd9a0", "forca": 1}],
+      "camera": {"plano": "perto", "alvo": "beto", "mov": "afasta"}
+    },
+    {
+      "fala": "No café da manhã, ele contou pro avô que era tudo mentira.",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [
+        {"quem": "beto", "pos": [-1.6, 0.6], "olha": "vo", "acao": "falar", "cara": "feliz"},
+        {"quem": "vo", "pos": [1.6, 0.6], "olha": "beto", "acao": "parado", "cara": "neutro"}
+      ],
+      "camera": {"plano": "dupla", "alvo": ["beto", "vo"], "mov": "aproxima"}
+    },
+    {
+      "fala": "Que não falou nada, dormiu tarde,",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "beto", "pos": [-1.2, 0.6], "olha": 20, "acao": "comemorar", "cara": "rindo"}],
+      "camera": {"plano": "baixo", "alvo": "beto", "mov": "orbita"}
+    },
+    {
+      "fala": "e ficou olhando a lua pela janela.",
+      "cenario": "quarto", "hora": "noite", "efeito": "pb",
+      "atores": [{"quem": "beto", "pos": [2.2, -3.6], "olha": 180, "acao": "olhar_cima", "cara": "feliz"}],
+      "objetos": [{"forma": "esfera", "pos": [2.6, 3.4, -5.68], "tam": [1.2, 1.2, 0.2], "cor": "#fff6c8", "brilha": true}],
+      "camera": {"plano": "costas", "alvo": "beto", "mov": "aproxima"}
+    },
+    {
+      "fala": "Disse que ela tava linda.",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "beto", "pos": [-1.2, 0.6], "olha": 10, "acao": "falar", "cara": "feliz"}],
+      "camera": {"plano": "perto", "alvo": "beto", "mov": "aproxima"}
+    },
+    {
+      "fala": "Que nunca tinha visto ela tão grande,",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "vo", "pos": [1.2, 0.6], "olha": -10, "acao": "parado", "cara": "neutro", "cara_depois": "desconfiado"}],
+      "camera": {"plano": "perto", "alvo": "vo", "mov": "aproxima"},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "e tão perto.",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "vo", "pos": [1.2, 0.6], "olha": -10, "acao": "tremer", "cara": "medo"}],
+      "camera": {"plano": "rosto", "alvo": "vo", "mov": "aproxima"},
+      "sfx": ["batida"]
+    },
+    {
+      "fala": "O avô largou a xícara,",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "vo", "pos": [1.2, 0.6], "olha": -10, "acao": "parado", "cara": "choque"}],
+      "camera": {"plano": "medio", "alvo": "vo", "mov": "soco"}
+    },
+    {
+      "fala": "fechou todas as cortinas,",
+      "cenario": "sala", "hora": "amanhecer", "apagado": true,
+      "atores": [{"quem": "vo", "pos": [2.4, -4.2], "ate": [0.6, -1], "acao": "correr", "cara": "medo"}],
+      "camera": {"plano": "medio", "alvo": "vo", "mov": "fixa", "zoom": 0.85},
+      "sfx": ["whoosh"]
+    },
+    {
+      "fala": "e sussurrou no ouvido dele:",
+      "cenario": "sala", "hora": "amanhecer", "apagado": true,
+      "atores": [
+        {"quem": "beto", "pos": [-0.7, 0.6], "olha": 0, "acao": "parado", "cara": "confuso"},
+        {"quem": "vo", "pos": [0.85, 0.6], "olha": -35, "acao": "sussurrar", "cara": "medo"}
+      ],
+      "luzes": [{"pos": [0, 3, 4], "cor": "#ffcf9a", "forca": 0.9}],
+      "camera": {"plano": "dupla", "alvo": ["beto", "vo"], "mov": "aproxima"},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "Beto... ontem não teve lua.",
+      "cenario": "rua_casas", "hora": "noite", "apagado": true, "efeito": "tremer",
+      "atores": [{"quem": "coisa", "pos": [0, -16], "olha": 0, "acao": "espreitar"}],
+      "luzes": [{"pos": [0, 9, -6], "cor": "#fff2a0", "forca": 3, "alcance": 30}],
+      "camera": {"plano": "baixo", "alvo": "coisa", "mov": "aproxima", "olhar_y": 2.2},
+      "sfx": ["susto", "boom"]
+    }
+  ]
+}

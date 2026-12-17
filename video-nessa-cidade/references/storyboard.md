@@ -1,0 +1,193 @@
+# O storyboard (JSON)
+
+Um arquivo JSON descreve o vídeo inteiro. A narração é a concatenação dos `fala` de todas as cenas, na ordem; **cada cena é um plano de câmera** e dura exatamente o tempo que a voz leva pra dizer o seu `fala`. Você nunca escreve tempos.
+
+Um exemplo completo e testado: [../exemplos/boa-noite-lua.json](../exemplos/boa-noite-lua.json).
+
+## Índice
+- Raiz · Personagens · Cena · Atores e ações · Câmera · Multidão, objetos, luzes
+- Direção: que plano usar em que momento
+- Armadilhas
+- Quando falta alguma coisa no motor
+
+## Raiz
+
+```json
+{
+  "titulo": "nessa cidade ...",
+  "voz": "pt-BR-AntonioNeural",
+  "velocidade": "+18%",
+  "tom": "+0Hz",
+  "musica": "misterio",
+  "volume_musica": 1.0,
+  "cauda": 0.7,
+  "personagens": { },
+  "cenas": [ ]
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `voz` | `pt-BR-AntonioNeural` (homem, padrão), `pt-BR-FranciscaNeural` (mulher), `pt-BR-ThalitaMultilingualNeural` (mulher, mais jovem). Qualquer voz do edge-tts serve, inclusive em outros idiomas. |
+| `velocidade` | O ritmo do gênero é rápido: `+15%` a `+22%`. |
+| `musica` | `misterio`, `terror`, `emocional`, `leve`, `nenhuma`, ou o caminho de um mp3/wav (relativo ao JSON). |
+| `cauda` | Segundos depois da última palavra. Curto de propósito. |
+
+## Personagens
+
+Dicionário `id → aparência`. Dê uma **cor de camisa diferente** pra cada personagem com nome: é assim que o público reconhece quem é quem em planos de 2 segundos.
+
+Pessoa (padrão):
+
+```json
+"beto": {
+  "idade": "crianca",
+  "pele": "#e0a07a", "camisa": "#22c55e", "calca": "#1e3a8a", "sapato": "#111111",
+  "cabelo": "espetado", "cor_cabelo": "#3b2416",
+  "listras": "#111111", "manga_longa": true, "bermuda": true, "escala": 1,
+  "acessorios": ["oculos"]
+}
+```
+
+- `idade`: `crianca`, `idoso` (curvado, grisalho), ou omita pra adulto.
+- `cabelo`: `curto`, `topete`, `longo`, `espetado`, `coque`, `rabo`, `bone` (com `cor_bone`), `careca`.
+- `acessorios`: `oculos`, `bigode`, `barba`, `chapeu` (`cor_chapeu`), `coroa`, `bengala`, `lanterna`, `mochila` (`cor_mochila`), `avental`.
+
+Não-humanos:
+
+```json
+"coisa":  {"tipo": "monstro",  "escala": 2.6, "cor": "#0b0b10", "olhos": "#fff6b0"},
+"bicho":  {"tipo": "criatura", "escala": 1,   "olhos": "#ff3030"},
+"alma":   {"tipo": "fantasma", "opacidade": 0.72}
+```
+
+`monstro` é alto, magro, bípede, braços até o chão (~4,3 de altura em escala 1; uma pessoa tem 2,75). `criatura` é quadrúpede. `fantasma` flutua.
+
+## Cena
+
+```json
+{
+  "fala": "e sussurrou no ouvido dele:",
+  "cenario": "sala",
+  "hora": "noite",
+  "clima": "chuva",
+  "efeito": "tremer",
+  "apagado": true,
+  "sfx": ["suspense"],
+  "atores": [ ],
+  "multidao": { },
+  "objetos": [ ],
+  "luzes": [ ],
+  "camera": { }
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `cenario` | `cidade` (avenida com prédios e faixa de pedestre em z=0), `rua_casas` (bairro), `praca`, `floresta`, `praia`, `quarto` (cama à esquerda, janela ao fundo à direita), `sala` (sofá ao fundo, mesa, janela), `escola` (lousa e carteiras), `vazio` |
+| `hora` | `dia`, `tarde`, `amanhecer`, `noite` |
+| `clima` | `chuva`, `neve`, `neblina`, ou omita |
+| `efeito` | `tremer` (impacto), `flash`, `vermelho` (perigo), `pb` (flashback), `escurecer` (some no preto), ou omita |
+| `apagado` | `true` apaga janelas e postes; em ambiente interno, escurece o cômodo |
+| `sfx` | toca no início da cena: `boom` (revelação), `susto` (aparição), `suspense` (subida de 2 s antes de algo), `batida` (coração), `whoosh` (movimento), `sino` (abertura, magia) |
+
+## Atores e ações
+
+```json
+{"quem": "vo", "pos": [2.4, -4.2], "ate": [0.6, -1], "olha": "beto",
+ "acao": "correr", "cara": "medo", "cara_depois": "choque", "troca_em": 0.6,
+ "altura": 0, "altura_ate": 3}
+```
+
+- `pos` é `[x, z]` no chão: x cresce pra direita, z cresce em direção à câmera padrão. O centro do cenário é `[0, 0]`.
+- `ate` faz o ator ir de `pos` até ali ao longo da cena. Sem `olha`, ele encara pra onde vai (e com `andar_costas`, o contrário).
+- `olha`: ângulo em graus (`0` = de frente pro +z, `180` = de costas) ou o `id` de outro ator da cena.
+- `cara_depois` + `troca_em` (0 a 1) muda a expressão no meio do plano. Ótimo pra ficha caindo.
+- `altura` / `altura_ate`: levanta o ator do chão.
+
+**`acao`**
+
+| | |
+|---|---|
+| quieto | `parado`, `sentar`, `deitar`, `cabisbaixo`, `olhar_volta`, `olhar_cima` |
+| locomoção (use com `ate`) | `andar`, `andar_costas`, `correr`, `fugir` (braços pra cima) |
+| fala e emoção | `falar`, `sussurrar`, `gritar`, `rir`, `chorar`, `tremer`, `encolhido`, `acenar`, `apontar`, `pular`, `comemorar` |
+| sobrenatural | `flutuar`, `cair`, `levado` (arrancado pra cima, pra fora do quadro), `surgir` (emerge do chão), `atacar` (avança pra frente), `espreitar` |
+
+**`cara`**: `neutro`, `feliz`, `rindo`, `sorriso_mau`, `medo`, `choque`, `triste`, `chorando`, `bravo`, `confuso`, `desconfiado`, `sono`, `vazio` (sem rosto nenhum).
+
+## Câmera
+
+```json
+{"plano": "perto", "alvo": "beto", "mov": "aproxima", "lado": 25, "zoom": 1, "olhar_y": 0}
+```
+
+- `alvo`: id de um ator (a câmera se posiciona em relação a pra onde ele está olhando, então `perto` mostra o rosto), uma lista de ids `["beto", "vo"]` (enquadra todos; use com `dupla`), ou um ponto `[x, y, z]`.
+- `lado`: gira a câmera em volta do alvo, em graus. 0 de frente, 90 de lado, 180 por trás.
+- `zoom`: >1 aproxima, <1 afasta. `olhar_y`: sobe (ou desce) o ponto pra onde a câmera olha.
+
+| `plano` | É |
+|---|---|
+| `aberto` | lugar inteiro, ator pequeno |
+| `medio` | ator de corpo inteiro |
+| `perto` | peito e rosto |
+| `rosto` | rosto preenchendo a tela |
+| `baixo` | de baixo pra cima: poder, ameaça |
+| `alto` | de cima: fragilidade, alguém caído ou deitado |
+| `pes` | só as pernas |
+| `costas` | por trás, vendo o que ele vê |
+| `ombro` | quase por trás, de lado |
+| `dupla` | duas ou mais pessoas no quadro (com `alvo` em lista) |
+
+`mov`: `aproxima` (padrão), `afasta`, `orbita`, `sobe`, `desce`, `soco` (zoom seco no primeiro quarto de segundo), `fixa`.
+
+## Multidão, objetos, luzes
+
+```json
+"multidao": {"n": 9, "acao": "andar_costas", "cara": "medo", "distancia": 5, "largura": 5.5, "olha": 0}
+```
+Figurantes com aparência sorteada, espalhados de z=-3 a z=-25, x entre ±`largura`. Em `rua_casas` use `largura` 3.
+
+```json
+"objetos": [{"forma": "esfera", "pos": [-1, 13, -34], "tam": [8, 8, 8], "cor": "#fff6c8", "brilha": true}]
+```
+`forma`: `caixa`, `esfera`, `cilindro`, `cone`. `pos` é `[x, y da base, z]`, `tam` é `[largura, altura, profundidade]`. Aceita `gira` (graus) e `opacidade`. É com isso que se monta o objeto da premissa: uma lua, uma porta, um bolo, um balão.
+
+```json
+"luzes": [{"pos": [0, 3, 3], "cor": "#cfe0ff", "forca": 0.8, "alcance": 14}]
+```
+Luz pontual. À noite, um personagem importante quase sempre precisa de uma, na frente e um pouco acima dele, ou o rosto some.
+
+## Direção: que plano em que momento
+
+| Momento da história | O que funciona |
+|---|---|
+| A regra (cena 1) | `aberto` com `multidao` fazendo a regra. O espectador entende sem som. |
+| O preço | `baixo` na ameaça com `surgir` + `boom` + `efeito: tremer` |
+| Apresentar o protagonista | `medio` com `soco` |
+| Ele pensando / escondendo algo | `perto` com `aproxima` |
+| Conversa | alterne `dupla` e `perto` em quem reage |
+| Lembrança | `efeito: pb` |
+| Ficha caindo em alguém | `rosto` com `cara_depois`, `sfx: suspense` |
+| A frase antes do twist | planos cada vez mais curtos e mais fechados |
+| O twist | o plano mais forte do vídeo, `susto` + `boom`. Mostre a prova, não a pessoa explicando. |
+
+## Armadilhas
+
+- **Plano parado por mais de 4 s mata a retenção.** O original corta a cada ~2 s. Divida o `fala` em mais cenas; pode cortar no meio da frase.
+- Não repita o mesmo `plano` + `alvo` em duas cenas seguidas, parece engasgo. Mude o plano.
+- Duas pessoas em `medio` não cabem num quadro 9:16. Use `dupla` com os dois ids no `alvo`.
+- `rosto` e `pes` supõem o ator em pé e reto. Com `encolhido`, `cair`, `deitar`, `cabisbaixo`, use `alto` ou `medio`.
+- `atacar` vem pra cima da câmera. Use `aberto`, ou `lado` 70–90.
+- Ator a mais de ~6 de x em `cidade` ou `rua_casas` entra nos prédios. Em interiores, fique dentro de ±5.
+- Monstro com `escala` > 2 só em cenário externo.
+
+## Quando falta alguma coisa no motor
+
+Primeiro tente compor com o que existe (`objetos`, `escala`, `cor`, `altura`, `cara`). Se a premissa pede mesmo algo novo, o motor é um arquivo só, [../assets/engine.js](../assets/engine.js), feito pra ser estendido:
+- ação nova: uma entrada em `ACOES` (função de tempo que gira braços, pernas, cabeça);
+- cenário novo: uma entrada em `CENARIOS` (monta o grupo e devolve os limites da câmera);
+- rosto novo: um `case` em `faceTex`;
+- acessório novo: um `if` em `makePessoa`.
+
+Tudo deve ser função do tempo da cena, sem estado acumulado entre quadros, porque a prévia pula direto pra quadros avulsos.
