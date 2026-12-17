@@ -1,6 +1,6 @@
 ---
 name: video-nessa-cidade
-description: Cria vídeos curtos virais no estilo "Nessa cidade, todos são obrigados a..." de ponta a ponta — roteiro com regra absurda e plot twist, animação 3D de bonecos em blocos estilo Roblox, narração em português, legenda sincronizada, trilha e efeitos — e entrega o MP4 9:16 pronto pra Shorts, Reels e TikTok, de graça e rodando no computador. Use sempre que o usuário pedir um vídeo "nessa cidade", "nesse mundo", "desse tipo", história com plot twist, animação roblox, short de historinha, vídeo narrado pra TikTok/Reels/Shorts, ou quando mandar uma premissa ("uma cidade onde ninguém pode dormir") e quiser ver isso em vídeo — mesmo que ele não diga a palavra skill. Também vale para "faz mais um", "faz uma série desses" e para pedir só o roteiro nesse formato.
+description: Cria vídeos curtos virais no estilo "Nessa cidade, todos são obrigados a..." de ponta a ponta — roteiro com regra absurda e plot twist, animação 3D de bonecos estilo Roblox, narração em português, legenda sincronizada, trilha e efeitos — e entrega o MP4 9:16 pronto pra Shorts, Reels e TikTok, de graça e rodando no computador. Use sempre que o usuário pedir um vídeo "nessa cidade", "nesse mundo", "desse tipo", história com plot twist, animação roblox, short de historinha, vídeo narrado pra TikTok/Reels/Shorts, ou quando mandar uma premissa ("uma cidade onde ninguém pode dormir") e quiser ver isso em vídeo — mesmo que ele não diga a palavra skill. Também vale para "faz mais um", "faz uma série desses" e para pedir só o roteiro nesse formato.
 ---
 
 # Vídeo "Nessa cidade..."
@@ -37,9 +37,10 @@ Leia [references/storyboard.md](references/storyboard.md) e quebre o roteiro em 
 python <pasta-desta-skill>/scripts/make_video.py <slug>.json --previa
 ```
 
-Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva `<slug>-previa-N.jpg`, uma folha com um quadro de cada cena, numerada. **Abra as imagens com Read e olhe de verdade.** JSON que roda não é vídeo bom. Procure:
+Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva `<slug>-previa-N.jpg`, uma folha com um quadro de cada cena, numerada. Com `--grande` saem só 3 cenas por folha, em tamanho maior, pra conferir rosto, cabelo e mãos. **Abra as imagens com Read e olhe de verdade.** JSON que roda não é vídeo bom. Procure:
 
 - personagem cortado, fora do quadro, de costas sem querer ou dentro de uma parede
+- fundo vazio: cada cena precisa de coisas atrás do ator (o cenário já vem cheio; se usou `vazio` ou `objetos`, preencha)
 - rosto escuro demais à noite (falta uma entrada em `luzes`)
 - expressão que contradiz a narração
 - duas cenas seguidas quase iguais

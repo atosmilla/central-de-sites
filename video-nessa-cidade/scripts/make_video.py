@@ -298,6 +298,7 @@ def main():
     ap.add_argument("storyboard", type=Path)
     ap.add_argument("--checar", action="store_true", help="só valida roteiro e ritmo")
     ap.add_argument("--previa", action="store_true", help="gera a folha de quadros, sem renderizar o vídeo")
+    ap.add_argument("--grande", action="store_true", help="com --previa: 3 cenas por folha, em tamanho maior (pra olhar detalhes)")
     ap.add_argument("--out", type=Path, help="caminho do MP4 (padrão: ao lado do JSON)")
     ap.add_argument("--fps", type=int, default=30)
     args = ap.parse_args()
@@ -337,14 +338,15 @@ def main():
                 mid = c["t0"] + (c["t1"] - c["t0"]) * .62
                 tempos.append(mid if not mine else min(mid, mine[-1]["t1"] - .05))
             saida = []
-            for pag in range(0, len(tempos), 12):
-                jpg = pg.evaluate("(t) => sheet(t, 6)", tempos[pag:pag + 12])
-                dest = base / f"{nome}-previa-{pag // 12 + 1}.jpg"
+            n, cols, tw, th = (3, 3, 540, 960) if args.grande else (12, 6, 270, 480)
+            for pag in range(0, len(tempos), n):
+                jpg = pg.evaluate("([t, c, a, b]) => sheet(t, c, a, b)", [tempos[pag:pag + n], cols, tw, th])
+                dest = base / f"{nome}-previa-{pag // n + 1}.jpg"
                 dest.write_bytes(base64.b64decode(jpg))
                 saida.append(dest)
             br.close()
             for d in saida:
-                print(f"prévia (12 cenas por folha, em ordem): {d}")
+                print(f"prévia ({n} cenas por folha, em ordem): {d}")
             return
 
         wav = mixar(sb, mp3, fim, work, base)

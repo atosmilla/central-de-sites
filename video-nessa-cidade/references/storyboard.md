@@ -49,8 +49,16 @@ Pessoa (padrão):
 }
 ```
 
+O boneco tem o visual do Roblox (cabeça de bordas redondas, tronco e membros arredondados, mãos em "C", tênis branco). Receita do boneco clássico de referência, camisa azul com colete preto e cabelo laranja bagunçado:
+
+```json
+"jogador": {"pele": "#f4f4f4", "camisa": "#2a9df4", "jaqueta": "#111111", "calca": "#1f3a30",
+            "cabelo": "bagunca", "cor_cabelo": "#c0612b"}
+```
+
 - `idade`: `crianca`, `idoso` (curvado, grisalho), ou omita pra adulto.
-- `cabelo`: `curto`, `topete`, `longo`, `espetado`, `coque`, `rabo`, `bone` (com `cor_bone`), `careca`.
+- `cabelo`: `curto`, `bagunca` (mechas soltas, o cabelo do Roblox), `topete`, `longo`, `espetado`, `coque`, `rabo`, `bone` (com `cor_bone`), `careca`.
+- `jaqueta` (cor): colete/jaqueta por cima da camisa, que aparece só numa faixa no meio do peito. `estampa`: desenho no peito (`estrela`, `coracao`, `raio`, `caveira`, `bola`) na cor de `cor_estampa`. `sapato`: cor do tênis (padrão branco).
 - `acessorios`: `oculos`, `bigode`, `barba`, `chapeu` (`cor_chapeu`), `coroa`, `bengala`, `lanterna`, `mochila` (`cor_mochila`), `avental`.
 
 Não-humanos:
@@ -84,7 +92,7 @@ Não-humanos:
 
 | Campo | Valores |
 |---|---|
-| `cenario` | `cidade` (avenida com prédios e faixa de pedestre em z=0), `rua_casas` (bairro), `praca`, `floresta`, `praia`, `quarto` (cama à esquerda, janela ao fundo à direita), `sala` (sofá ao fundo, mesa, janela), `escola` (lousa e carteiras), `vazio` |
+| `cenario` | `cidade` (avenida de lojas com letreiros, toldos, carros, árvores, faixa de pedestre em z=0), `rua_casas` (bairro de casas com cerca, carro na garagem e árvores), `praca` (fonte, canteiros, parquinho, bancos), `floresta` (trilha, pinheiros, cogumelos, pedras; vaga-lumes à noite), `praia` (mar, píer, barcos, guarda-sóis, castelo de areia), `quarto` (cama, janela com cortina, mesa com computador, estante, tapete, brinquedos), `sala` (sofá, TV, estante, mesa de jantar, quadros, tapete), `escola` (lousa escrita, carteiras com corredor central, mural, mapa), `vazio` |
 | `hora` | `dia`, `tarde`, `amanhecer`, `noite` |
 | `clima` | `chuva`, `neve`, `neblina`, ou omita |
 | `efeito` | `tremer` (impacto), `flash`, `vermelho` (perigo), `pb` (flashback), `escurecer` (some no preto), ou omita |
@@ -181,6 +189,8 @@ Luz pontual. À noite, um personagem importante quase sempre precisa de uma, na 
 - `atacar` vem pra cima da câmera. Use `aberto`, ou `lado` 70–90.
 - Ator a mais de ~6 de x em `cidade` ou `rua_casas` entra nos prédios. Em interiores, fique dentro de ±5.
 - Monstro com `escala` > 2 só em cenário externo.
+- O quadro 9:16 é estreito: só aparece o que está num corredor de uns ±5 de x atrás do ator. Se você montar `objetos` pra encher o fundo, ponha dentro desse corredor, ou eles ficam fora da tela.
+- Os cômodos deixam o centro livre de móveis (o ator e a câmera passam por ali). Não coloque `objetos` grandes no meio.
 
 ## Quando falta alguma coisa no motor
 
