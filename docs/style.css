@@ -120,6 +120,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 24px; }
 .site-nome .repo { color: var(--suave); font-size: 13px; overflow-wrap: anywhere; margin-bottom: 6px; }
 .site-url { font-size: 14px; overflow-wrap: anywhere; }
 .site-info { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--suave); }
+#aba-sites { touch-action: pan-y pinch-zoom; }
 .site-notas { font-size: 13px; color: var(--suave); background: var(--bg); padding: 6px 10px; border-radius: 6px; white-space: pre-wrap; }
 button.site-notas { font-family: inherit; line-height: inherit; border: 0; width: 100%; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 button.site-notas:not(.site-oferecer) { background: var(--ok-fundo); color: var(--texto); border: 1.5px solid var(--ok); }

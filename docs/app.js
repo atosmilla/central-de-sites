@@ -283,38 +283,45 @@ $('#categorias').addEventListener('click', (ev) => {
 // Arrastar o dedo para o lado troca de aba: para a direita vai para a próxima
 // (Pendentes → Aguardando → Clientes → Produtos), para a esquerda volta.
 let gesto = null;
+function trocarSeArrastou(t) {
+  const dx = t.clientX - gesto.x, dy = t.clientY - gesto.y;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+  gesto = null; // no máximo uma aba por arrastada
+  const ordem = [...document.querySelectorAll('#categorias .categoria')].map((b) => b.dataset.categoria);
+  if (!irParaCategoria(ordem[ordem.indexOf(categoria) + (dx > 0 ? 1 : -1)])) return;
+  if ($('#categorias').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('#lista').animate([{ opacity: 0.3, transform: `translateX(${dx > 0 ? -28 : 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+  }
+}
 document.addEventListener('touchstart', (ev) => {
   gesto = null;
   if (ev.touches.length !== 1 || !dados || $('#aba-sites').hidden || $('#modal').open) return;
   if (ev.target.closest('input, textarea, select, .chave, .cidades')) return;
   const t = ev.touches[0];
   // As beiradas ficam livres para o gesto de voltar do próprio celular.
-  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
-  gesto = { x: t.clientX, y: t.clientY, quando: Date.now() };
+  if (t.clientX < 16 || t.clientX > window.innerWidth - 16) return;
+  gesto = { x: t.clientX, y: t.clientY, deLado: false };
 }, { passive: true });
+// Troca durante o movimento, sem esperar o dedo soltar: o Safari às vezes cancela o toque antes do fim.
 document.addEventListener('touchmove', (ev) => {
   if (!gesto) return;
   if (ev.touches.length !== 1) { gesto = null; return; }
   const t = ev.touches[0];
-  const dx = Math.abs(t.clientX - gesto.x), dy = Math.abs(t.clientY - gesto.y);
-  if (!gesto.deLado && dy > 12 && dy > dx) gesto = null; // começou rolando a página
-  else if (dx > 12 && dx > dy) gesto.deLado = true;
-}, { passive: true });
+  if (!gesto.deLado) {
+    // Só decide se é rolagem ou arrastada depois de o dedo andar um pouco: o começo sai torto.
+    const dx = Math.abs(t.clientX - gesto.x), dy = Math.abs(t.clientY - gesto.y);
+    if (Math.hypot(dx, dy) < 20) return;
+    if (dy > dx) { gesto = null; return; }
+    gesto.deLado = true;
+  }
+  if (ev.cancelable) ev.preventDefault();
+  trocarSeArrastou(t);
+}, { passive: false });
 document.addEventListener('touchcancel', () => { gesto = null; });
 document.addEventListener('touchend', (ev) => {
-  const g = gesto;
+  if (gesto) trocarSeArrastou(ev.changedTouches[0]);
   gesto = null;
-  if (!g || ev.touches.length || Date.now() - g.quando > 900) return;
-  const t = ev.changedTouches[0];
-  const dx = t.clientX - g.x, dy = t.clientY - g.y;
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  const ordem = [...document.querySelectorAll('#categorias .categoria')].map((b) => b.dataset.categoria);
-  if (!irParaCategoria(ordem[ordem.indexOf(categoria) + (dx > 0 ? 1 : -1)])) return;
-  if ($('#categorias').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
-  const lista = $('#lista');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    lista.animate([{ opacity: 0.3, transform: `translateX(${dx > 0 ? -28 : 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
-  }
 });
 
 // ---------- Cidades (seções) ----------
