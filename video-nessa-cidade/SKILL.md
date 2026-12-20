@@ -37,8 +37,12 @@ Leia [references/storyboard.md](references/storyboard.md) e quebre o roteiro em 
 python <pasta-desta-skill>/scripts/make_video.py <slug>.json --previa
 ```
 
-Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva `<slug>-previa-N.jpg`, uma folha com um quadro de cada cena, numerada. Com `--grande` saem só 3 cenas por folha, em tamanho maior, pra conferir rosto, cabelo e mãos. **Abra as imagens com Read e olhe de verdade.** JSON que roda não é vídeo bom. Procure:
+Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva `<slug>-previa-N.jpg`, uma folha com um quadro de cada cena, numerada. Com `--grande` saem só 3 cenas por folha, em tamanho maior, pra conferir rosto, cabelo e mãos. Com `--cena N` saem 12 quadros seguidos só da cena N: use nas cenas de corrida, caminhada, monstro e fogo, porque um quadro parado não mostra se o movimento está bom. **Abra as imagens com Read e olhe de verdade.** JSON que roda não é vídeo bom. Procure:
 
+- **coisa citada que não aparece**: se a voz fala "a última fatia", a fatia está na tela, inteira e reconhecível, naquele momento. Quem assiste sem som tem que entender
+- alguém correndo ou andando sem sair do lugar (falta um `ate` longe o bastante)
+- lugar que não combina com a ação: quem dorme está no `quarto`, na cama; quem come está à mesa
+- objeto da história improvisado com esfera e cone quando existe um pronto (fogueira, relógio, pizza, nuvem...)
 - personagem cortado, fora do quadro, de costas sem querer ou dentro de uma parede
 - fundo vazio: cada cena precisa de coisas atrás do ator (o cenário já vem cheio; se usou `vazio` ou `objetos`, preencha)
 - rosto escuro demais à noite (falta uma entrada em `luzes`)
@@ -46,6 +50,8 @@ Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva 
 - duas cenas seguidas quase iguais
 - cena com mais de 4 s na lista de tempos (divida)
 - o plano do twist: é o mais forte do vídeo? Se não, refaça só ele
+
+O script também imprime `aviso:` quando percebe os três primeiros problemas sozinho. Trate cada aviso: corrija, ou tenha um motivo pra deixar.
 
 Corrija o JSON e rode a prévia de novo. Uma ou duas voltas costumam bastar.
 
@@ -85,6 +91,6 @@ Postar o vídeo em qualquer rede é outra ação: só se o usuário pedir.
 
 - `references/roteiro.md` — como escrever a história
 - `references/storyboard.md` — todos os campos do JSON, cenários, ações, rostos, câmeras
-- `scripts/make_video.py` — voz, alinhamento das legendas, trilha, render, MP4 (`--checar`, `--previa`)
+- `scripts/make_video.py` — voz, alinhamento das legendas, trilha, render, MP4 (`--checar`, `--previa`, `--grande`, `--cena N`)
 - `assets/engine.js` — o motor 3D
 - `exemplos/` — um storyboard completo e o MP4 que ele gera

@@ -13,6 +13,7 @@ Análise feita em cima do canal @v1tin2 (nitiv), em dezembro de 2026. Use a **en
 6. Como soa a narração
 7. Título
 8. Teste antes de renderizar
+9. Formato debate (vídeo de pergunta)
 
 ## 1. O motor
 
@@ -37,7 +38,7 @@ O exemplo da coluna da direita é o vídeo de referência (41 s), desmontado.
 | 6. Racha | 31–38 | A regra cobra de alguém na nossa frente, e a reação do protagonista está errada. | "Uma criatura levou o homem e Pablo começou a rir." |
 | 7. Virada | 38–41 | "E é por isso que..." + a verdade em **até 6 palavras**. O vídeo acaba na hora. | "E é por isso que o idoso teve medo dele. O Pablo era dono dos monstros." |
 
-Depois da última palavra não existe nada: nem moral, nem explicação, nem "se inscreve". Cada segundo depois do twist joga fora o replay.
+Depois da última palavra não existe nada: nem moral, nem explicação, nem "se inscreve". Cada segundo depois do twist joga fora o replay. Única exceção: o formato debate (seção 9), que termina na pergunta.
 
 ## 3. Formato longo (90–130 s, 280–380 palavras)
 
@@ -100,5 +101,18 @@ Leia o roteiro e responda com sinceridade. Um "não" significa reescrever, e ree
 2. Antes dos 15 s existe uma pergunta que eu quero ver respondida?
 3. Eu adivinharia o final na metade? (Se sim, o twist é fraco ou a pista está clara demais.)
 4. Depois do final, pelo menos uma cena anterior muda de significado?
-5. A última frase funciona cortando tudo o que viria depois dela?
+5. A última frase funciona cortando tudo o que viria depois dela? (No formato debate: a última frase é a pergunta?)
 6. Alguém iria nos comentários escrever "pera, então..."?
+
+## 9. Formato debate (vídeo de pergunta)
+
+Para quando o objetivo é fazer comentar: a cidade se divide em dois lados, ou alguém recebe uma proposta, e quem assiste decide.
+
+**A pergunta é sempre a última coisa do vídeo.** Última fala, última cena, última legenda. Nada vem depois dela: nem virada, nem "comenta aí", nem despedida.
+
+Ordem: regra → os dois lados (ou a proposta e o preço dela) → uma pessoa presa no meio → virada → **pergunta**.
+
+- A virada vem antes e deixa a escolha mais difícil, para a pergunta cair com mais peso.
+- A pergunta se responde com uma palavra: "Flamengo ou Corinthians?", "Você apertava?". Se precisar do "comenta", ponha antes: "Comenta: Messi ou Cristiano?"
+- A última cena mostra as opções na tela, uma `placa` para cada lado.
+- O começo pode apresentar o dilema, mas a pergunta direta a quem assiste fica guardada para o fim.

@@ -3,6 +3,7 @@
 
   python make_video.py historia.json --checar    # só confere roteiro e ritmo (sem render, instantâneo)
   python make_video.py historia.json --previa    # narração + folha com 1 quadro por cena (segundos)
+  python make_video.py historia.json --previa --cena 3   # 12 quadros seguidos da cena 3 (movimento)
   python make_video.py historia.json             # MP4 final, 1080x1920, 30 fps
 
 Na primeira execução cria um venv em ~/.claude/skills-env/video-nessa-cidade e instala o que falta.
@@ -43,6 +44,43 @@ def norm(w):
     return "".join(c for c in w if c.isalnum())
 
 
+# o que a narração cita e o motor tem pronto: (palavras, formas/acessórios que mostram, cenários que já mostram)
+CITADOS = [
+    (r"pizzas?|fatias?", {"pizza"}, set()), (r"fogueiras?|fogo", {"fogueira"}, set()),
+    (r"rel[oó]gios?", {"relogio"}, {"sala", "escola"}), (r"cartas?|envelopes?", {"carta"}, set()),
+    (r"espelhos?", {"espelho"}, set()), (r"bolos?", {"bolo"}, set()), (r"presentes?", {"presente"}, set()),
+    (r"velas?", {"vela", "bolo"}, set()), (r"nuve(m|ns)", {"nuvem"}, set()), (r"celular(es)?", {"celular"}, set()),
+    (r"livros?", {"livro"}, set()), (r"bilhetes?|papel", {"papel", "carta"}, set()), (r"fonte", {"fonte"}, {"praca"}),
+    (r"cadeiras?", {"cadeira"}, {"sala", "escola"}),
+]
+LOCO = {"andar", "andar_costas", "correr", "fugir"}
+
+
+def direcao(sb):
+    """Avisos de direção: coisa citada que não aparece, gente correndo sem sair do lugar, sono fora da cama."""
+    av, pers = [], sb.get("personagens", {})
+    for i, c in enumerate(sb.get("cenas") or [], 1):
+        fala, atores = (c.get("fala") or "").lower(), c.get("atores") or []
+        tem = {o.get("forma") for o in c.get("objetos") or []}
+        for a in atores:
+            tem |= set(pers.get(a.get("quem"), {}).get("acessorios", []))
+            s = a.get("segura")
+            tem.add(s.get("forma") if isinstance(s, dict) else s)
+            if a.get("acao") in LOCO:
+                p, q = a.get("pos") or [0, 0], a.get("ate") or a.get("pos") or [0, 0]
+                if ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** .5 < .6:
+                    av.append(f'cena {i}: "{a.get("quem")}" vai {a["acao"]} sem sair do lugar (o motor faz ele rodar em círculo). Dê um "ate" a 4 m ou mais.')
+        for m in (lambda x: x if isinstance(x, list) else [x])(c.get("multidao") or []):
+            tem |= set((m.get("uniforme") or {}).get("acessorios", []))
+        for rx, formas, cens in CITADOS:
+            m = re.search(rf"\b({rx})\b", fala)
+            if m and not (formas & tem) and c.get("cenario") not in cens:
+                av.append(f'cena {i}: a voz fala "{m.group(1)}" e isso não está na cena. Existe pronto: {", ".join(sorted(formas))}.')
+        if re.search(r"\b(dorm\w+|acord(a|ou|ava)|cama|sono)\b", fala) and c.get("cenario") != "quarto" and any(a.get("acao") in ("deitar", "dormir") for a in atores):
+            av.append(f"cena {i}: alguém dormindo fora do quarto. No cenario quarto ele deita na cama sozinho.")
+    return av
+
+
 def checar(sb):
     """Lint de ritmo. Erros impedem o render; avisos são para o autor julgar."""
     erros, avisos = [], []
@@ -63,6 +101,7 @@ def checar(sb):
             avisos.append('a narração não abre com "Nessa cidade / Nesse mundo". Ok se foi de propósito.')
         if len(cenas) < total / 11:
             avisos.append(f"só {len(cenas)} cenas para {total} palavras. O formato pede um corte a cada ~6-9 palavras.")
+    avisos += direcao(sb)
     print(f"{total} palavras, {len(cenas)} cenas, duração estimada ~{total/3.1:.0f}s")
     for a in avisos:
         print("  aviso:", a)
@@ -299,6 +338,7 @@ def main():
     ap.add_argument("--checar", action="store_true", help="só valida roteiro e ritmo")
     ap.add_argument("--previa", action="store_true", help="gera a folha de quadros, sem renderizar o vídeo")
     ap.add_argument("--grande", action="store_true", help="com --previa: 3 cenas por folha, em tamanho maior (pra olhar detalhes)")
+    ap.add_argument("--cena", type=int, metavar="N", help="com --previa: 12 quadros seguidos só da cena N (pra conferir movimento: corrida, andar, fogo)")
     ap.add_argument("--out", type=Path, help="caminho do MP4 (padrão: ao lado do JSON)")
     ap.add_argument("--fps", type=int, default=30)
     args = ap.parse_args()
@@ -337,8 +377,14 @@ def main():
                 mine = [q for q in caps if q["cena"] == i]
                 mid = c["t0"] + (c["t1"] - c["t0"]) * .62
                 tempos.append(mid if not mine else min(mid, mine[-1]["t1"] - .05))
+            if args.cena:
+                if not 1 <= args.cena <= len(sb["cenas"]):
+                    sys.exit(f"--cena vai de 1 a {len(sb['cenas'])}")
+                c = sb["cenas"][args.cena - 1]
+                tempos = [c["t0"] + (c["t1"] - c["t0"]) * (j + .5) / 12 for j in range(12)]
+                nome = f"{nome}-cena{args.cena}"
             saida = []
-            n, cols, tw, th = (3, 3, 540, 960) if args.grande else (12, 6, 270, 480)
+            n, cols, tw, th = (3, 3, 540, 960) if args.grande and not args.cena else (12, 6, 270, 480)
             for pag in range(0, len(tempos), n):
                 jpg = pg.evaluate("([t, c, a, b]) => sheet(t, c, a, b)", [tempos[pag:pag + n], cols, tw, th])
                 dest = base / f"{nome}-previa-{pag // n + 1}.jpg"

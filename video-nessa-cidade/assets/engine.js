@@ -116,6 +116,7 @@ function estampaTex(tipo, cor) {
   else if (tipo === 'coracao') { g.beginPath(); g.moveTo(64, 108); g.bezierCurveTo(6, 64, 20, 14, 64, 46); g.bezierCurveTo(108, 14, 122, 64, 64, 108); g.fill(); }
   else if (tipo === 'raio') { g.beginPath(); g.moveTo(74, 8); g.lineTo(30, 70); g.lineTo(62, 70); g.lineTo(52, 120); g.lineTo(100, 52); g.lineTo(68, 52); g.closePath(); g.fill(); }
   else if (tipo === 'caveira') { g.beginPath(); g.arc(64, 56, 38, 0, 2 * PI); g.fill(); g.fillRect(44, 84, 40, 26); g.fillStyle = '#000'; g.beginPath(); g.arc(50, 56, 10, 0, 2 * PI); g.arc(78, 56, 10, 0, 2 * PI); g.fill(); }
+  else if (/^\d{1,2}$/.test(tipo)) { g.font = '108px Lilita'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tipo, 64, 70); }
   else { g.beginPath(); g.arc(64, 64, 42, 0, 2 * PI); g.fill(); }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
@@ -169,47 +170,112 @@ function makePessoa(d, expr) {
   if (acc.includes('coroa')) { head.add(cyl(.44, .42, .24, '#f5c518', 0, .98, 0, 28)); for (let i = 0; i < 6; i++) head.add(cyl(0, .1, .24, '#f5c518', Math.cos(i) * .38, 1.21, Math.sin(i) * .38, 4)); }
   if (acc.includes('mochila')) up.add(rbox(.78, .82, .38, .12, d.cor_mochila || '#f59e0b', 0, .52, -.44));
   if (acc.includes('avental')) up.add(rbox(.8, .95, .06, .03, '#f8fafc', 0, .42, .28));
-  // braço: manga + antebraço + mão em C
-  const limb = (x, y, parent, c1, c2, split) => { const p = new T.Group(); p.position.set(x, y, 0);
-    p.add(rbox(.45, split + .08, .47, .1, c1, 0, (.08 - split) / 2 - .02, 0));
-    const fa = .86 - split; if (fa > .06) p.add(rbox(.4, fa + .06, .42, .09, c2, 0, -split - fa / 2 + .01, 0));
-    const hd = mao(c2); hd.position.y = -.93; p.add(hd);
-    parent.add(p); return p; };
-  const manga = jaq || d.manga_longa ? (d.manga_longa ? .78 : .38) : .38;
-  const aL = limb(-.74, .92, up, d.manga_longa ? shirt : corTorso, skin, manga), aR = limb(.74, .92, up, d.manga_longa ? shirt : corTorso, skin, manga);
-  if (acc.includes('bengala')) { aR.add(cyl(.05, .05, 1.5, '#4a2e15', .05, -1.5, .25, 8)); }
-  if (acc.includes('lanterna')) { aR.add(cyl(.1, .14, .5, '#374151', 0, -1.1, .3, 12)); aR.add(ball(.14, glow('#fff3a3'), 0, -1.38, .3)); }
-  // perna: coxa, canela e tênis
+  // braço: manga + cotovelo + antebraço + mão em C
+  const limb = (x, longa, c1) => { const p = new T.Group(), e = new T.Group(); p.position.set(x, .92, 0); e.position.y = -.42;
+    p.add(rbox(.45, .5, .47, .1, c1, 0, -.19, 0)); p.add(e);
+    e.add(rbox(.4, .5, .42, .09, skin, 0, -.2, 0)); if (longa) e.add(rbox(.44, .42, .46, .1, c1, 0, -.13, 0));
+    const hd = mao(skin); hd.position.y = -.51; e.add(hd); p.userData.e = e; up.add(p); return p; };
+  const aL = limb(-.74, d.manga_longa, d.manga_longa ? shirt : corTorso), aR = limb(.74, d.manga_longa, d.manga_longa ? shirt : corTorso);
+  const eL = aL.userData.e, eR = aR.userData.e;
+  if (acc.includes('relogio')) eL.add(relogioPulso(d));
+  if (acc.includes('bengala')) { eR.add(cyl(.05, .05, 1.5, '#4a2e15', .05, -1.08, .25, 8)); }
+  if (acc.includes('lanterna')) { eR.add(cyl(.1, .14, .5, '#374151', 0, -.68, .3, 12)); eR.add(ball(.14, glow('#fff3a3'), 0, -.96, .3)); }
+  if (acc.includes('nuvem')) { const n = PROPS.nuvem({ cor: d.cor_nuvem || '#7b8794', chuva: true, tam: [1.9], queda: 3.4 }); n.position.y = 3.5; root.add(n); }
+  // perna: coxa, joelho, canela e tênis
   const sapato = d.sapato || '#f1f5f9';
-  const perna = x => { const p = new T.Group(); p.position.set(x, 1, 0);
-    p.add(rbox(.47, .64, .5, .12, pants, 0, -.29, 0));
-    p.add(rbox(.43, .42, .46, .09, d.bermuda ? skin : pants, 0, -.68, 0));
-    p.add(rbox(.48, .2, .72, .1, sapato, 0, -.9, .11));
-    p.add(rbox(.4, .05, .66, .02, '#475569', 0, -.995, .11));
-    body.add(p); return p; };
-  const lL = perna(-.255), lR = perna(.255);
+  const perna = x => { const p = new T.Group(), j = new T.Group(); p.position.set(x, 1, 0); j.position.y = -.5;
+    p.add(rbox(.47, .64, .5, .12, pants, 0, -.29, 0)); p.add(j);
+    j.add(rbox(.43, .5, .46, .09, d.bermuda ? skin : pants, 0, -.15, 0));
+    j.add(rbox(.48, .2, .72, .1, sapato, 0, -.4, .11));
+    j.add(rbox(.4, .05, .66, .02, '#475569', 0, -.495, .11));
+    p.userData.j = j; body.add(p); return p; };
+  const lL = perna(-.255), lR = perna(.255), jL = lL.userData.j, jR = lR.userData.j;
   if (idoso) { up.rotation.x = .22; }
   const esc = (d.idade === 'crianca' ? .76 : 1) * (d.escala || 1); root.scale.setScalar(esc);
-  return { root, body, up, head, face: fm, aL, aR, lL, lR, base: idoso ? .22 : 0, h: 2.8 * esc, kind: 'pessoa' };
+  return { root, body, up, head, face: fm, aL, aR, lL, lR, eL, eR, jL, jR, perna: esc, esc, base: idoso ? .22 : 0, h: 2.8 * esc, kind: 'pessoa' };
 }
 
 
+const tom = (c, alvo, k) => '#' + new T.Color(c).lerp(new T.Color(alvo), k).getHexString();
+const acaso = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+let brilhoT = null;
+function halo(cor, s, forca = .8) {               // brilho em volta de olho, fogo, vela
+  brilhoT = brilhoT || cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+  const m = new T.Sprite(new T.SpriteMaterial({ map: brilhoT, color: new T.Color(cor), blending: T.AdditiveBlending, transparent: true, opacity: forca, depthWrite: false, fog: false }));
+  m.scale.setScalar(s); return m; }
+
 function makeMonstro(d) {
   const root = new T.Group(), body = new T.Group(); root.add(body);
-  const c = mat(d.cor || '#0b0b10'), e = glow(d.olhos || '#ffffff');
+  const base = d.cor || '#0b0b10', olho = d.olhos || '#ffffff';
+  const couro = rep(cvs(256, 256, (c, W, H) => { const q = rng(21); c.fillStyle = '#b9b4bd'; c.fillRect(0, 0, W, H); c.lineCap = 'round';
+    for (let i = 0; i < 260; i++) { c.fillStyle = q() < .6 ? `rgba(20,14,26,${.12 + q() * .25})` : `rgba(255,240,250,${.06 + q() * .16})`; c.beginPath(); c.ellipse(q() * W, q() * H, 3 + q() * 14, 2 + q() * 7, q() * 3, 0, 2 * PI); c.fill(); }
+    for (let i = 0; i < 46; i++) { let x = q() * W, y = q() * H; c.strokeStyle = 'rgba(12,6,16,.55)'; c.lineWidth = 1 + q() * 2.4; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (q() - .5) * 34; y += 8 + q() * 20; c.lineTo(x, y); } c.stroke(); } }), 2, 2);
+  const pele = new T.MeshPhongMaterial({ map: couro, color: new T.Color(tom(base, '#6a5f86', .34)), shininess: 12, specular: new T.Color('#26222e'), emissive: new T.Color(tom(base, '#1a1a2a', .5)), emissiveIntensity: .5 });
+  const carne = new T.MeshPhongMaterial({ map: couro, color: new T.Color(tom(base, '#a394ad', .5)), shininess: 14, specular: new T.Color('#2a2630') });
+  const membro = (h, r0, rm, r1, m = pele) => { const pts = []; for (let i = 0; i <= 12; i++) { const k = i / 12, b = k < .35 ? lerp(r0, rm, smooth(k / .35)) : lerp(rm, r1, smooth((k - .35) / .65)); pts.push(new T.Vector2(i === 0 || i === 12 ? .001 : b, -h * (i === 1 ? .012 : i === 11 ? .988 : k))); } const q = new T.Mesh(new T.LatheGeometry(pts.reverse(), 16), m); q.castShadow = q.receiveShadow = true; return q; };   // músculo: engrossa no meio e afina
+  const bola = (r, x, y, z, sx, sy, sz, m = pele) => { const q = ball(r, m, x, y, z); q.scale.set(sx, sy, sz); return q; };
+  const osso = new T.MeshPhongMaterial({ color: new T.Color(d.cor_osso || '#d9d0b8'), shininess: 50, specular: new T.Color('#555') });
+  const osso2 = new T.MeshPhongMaterial({ color: new T.Color(tom(base, d.cor_osso || '#d9d0b8', .5)), shininess: 26, specular: new T.Color('#333') });
+  const dente = new T.MeshPhongMaterial({ color: new T.Color('#f4efdc'), emissive: new T.Color('#8d8874'), shininess: 70 });
+  const espinho = (h, r, x, y, z, rx = 0, rz = 0, m = osso) => { const c = cyl(0, r, h, m, x, y, z, 7); c.rotation.set(rx, 0, rz); return c; };
   const up = new T.Group(); up.position.y = 1.9; body.add(up);
-  up.add(pbox(1.05, 1.7, .6, c, 0, .85, 0));
-  for (let i = 0; i < 4; i++) up.add(pbox(1.2, .08, .7, '#2a2a35', 0, .4 + i * .32, 0));
-  const head = new T.Group(); head.position.set(0, 1.75, .25); up.add(head);
-  const sk = ball(.5, c, 0, .35, 0); sk.scale.set(.9, 1.15, 1.2); head.add(sk);
-  head.add(ball(.1, e, -.2, .48, .53), ball(.1, e, .2, .48, .53));
-  for (let i = 0; i < 6; i++) { const t = cyl(.055, 0, .24, glow('#e8e8e0'), -.28 + i * .112, .02, .5, 5); head.add(t); }
-  const arm = s => { const p = new T.Group(); p.position.set(s * .72, 1.55, 0); p.add(pbox(.28, 2.9, .3, c, 0, -1.45, 0));
-    for (let i = -1; i <= 1; i++) p.add(cyl(.06, 0, .6, '#c9c9c0', i * .13, -3.15, .1, 5)); p.rotation.z = s * .12; up.add(p); return p; };
-  const leg = s => { const p = new T.Group(); p.position.set(s * .32, 1.9, 0); p.add(pbox(.34, 1.9, .38, c, 0, -.95, 0)); p.add(pbox(.4, .2, .75, c, 0, -1.8, .22)); body.add(p); return p; };
+  // quadril, barriga funda e caixa torácica com costelas
+  const barriga = membro(1.05, .42, .25, .36, carne); barriga.position.set(0, 1.1, 0); up.add(bola(.5, 0, .08, 0, 1.05, .62, .72), barriga); for (let i = 0; i < 3; i++) up.add(bola(.3, 0, .34 + i * .2, .06, .95 - i * .06, .22, .85));
+  const peito = new T.Group(); peito.position.y = 1.25; up.add(peito);
+  peito.add(bola(.74, 0, .06, -.04, 1, .92, .68), bola(.5, -.42, .4, -.06, 1.1, .62, .8), bola(.5, .42, .4, -.06, 1.1, .62, .8), bola(.34, -.26, .3, .34, 1.05, .72, .5), bola(.34, .26, .3, .34, 1.05, .72, .5));
+  for (let i = 0; i < 5; i++) { const c = new T.Mesh(new T.TorusGeometry(.66 - i * .045, .045, 8, 30, 2.5), osso2); c.position.set(0, .16 - i * .17, -.06); c.rotation.set(PI / 2 + .16, 0, .32); c.scale.y = .78; c.castShadow = true; peito.add(c); }
+  peito.add(rbox(.1, .8, .08, .03, osso2, 0, -.16, .46));
+  for (let i = 0; i < 7; i++) up.add(espinho(.75 - Math.abs(i - 4) * .09, .13, 0, .15 + i * .27, -.4 - (i > 2 ? .12 : 0), -1.05));
+  for (const s of [-1, 1]) { const o = ball(.36, pele, s * .82, 1.7, 0); o.scale.set(1, .9, 1); up.add(o, espinho(.55, .12, s * .95, 2.0, -.05, -.2, -s * .5), espinho(.4, .1, s * 1.15, 1.84, -.05, -.1, -s * 1.0)); }
+  // trapos que balançam na cintura
+  const trapos = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI, p = new T.Group(); p.position.set(Math.sin(a) * .45, -.02, Math.cos(a) * .28); const f = cyl(.13, .02, .7 + acaso(i) * .6, carne, 0, -.35 - acaso(i) * .3, 0, 4); f.scale.z = .35; p.add(f); p.rotation.y = a; up.add(p); trapos.push(p); }
+  // cabeça: crânio, testa, chifres, mandíbula que abre
+  const pesc = cyl(.2, .36, .6, pele, 0, 1.92, .12, 14); pesc.rotation.x = .5; up.add(pesc); for (const s of [-1, 1]) { const tn = cyl(.05, .07, .62, carne, s * .15, 1.9, .28, 8); tn.rotation.set(.5, 0, s * .22); up.add(tn); }
+  const head = new T.Group(); head.position.set(0, 2.05, .3); up.add(head);
+  const cr = ball(.5, pele, 0, .42, -.05); cr.scale.set(.95, 1.02, 1.1); head.add(cr, rbox(.78, .42, .6, .18, pele, 0, .2, .28), rbox(.9, .16, .3, .07, pele, 0, .62, .38));
+  for (const s of [-1, 1]) {
+    let px = s * .34, py = .76, an = -s * 1.0; for (let q = 0; q < 9; q++) { const ra = .15 * (1 - q / 9.5), rb = .15 * (1 - (q + 1) / 9.5), c = cyl(rb, ra, .17, osso, px - Math.sin(an) * .075, py + Math.cos(an) * .075, -.06 + q * .012, 10); c.rotation.z = an; head.add(c); if (q < 5) { const an2 = new T.Mesh(new T.TorusGeometry(ra * .98, .014, 6, 14), osso2); an2.position.set(px, py, -.06 + q * .012); an2.rotation.set(PI / 2, 0, 0); an2.rotation.y = an; head.add(an2); } px -= Math.sin(an) * .15; py += Math.cos(an) * .15; an += s * .17; }
+    const sb = rbox(.36, .1, .16, .04, carne, s * .22, .6, .5); sb.rotation.z = s * .38; head.add(sb);
+    head.add(espinho(.4, .1, s * .5, .35, -.15, -.5, -s * 1.3, pele)); }
+  const olhos = []; for (const s of [-1, 1]) { head.add(ball(.16, mat('#050508'), s * .22, .45, .46)); const g = new T.Group(); g.position.set(s * .22, .45, .57); g.add(ball(.105, glow(olho))); const pu = ball(.04, glow('#120000'), 0, 0, .085); pu.scale.set(.55, 1.7, .6); g.add(pu); const hl = halo(olho, .8, .34); hl.position.z = .1; g.add(hl); head.add(g); olhos.push(g); }
+  const fendas = new T.Group(); fendas.add(ball(.035, mat('#050508'), -.07, .28, .58), ball(.035, mat('#050508'), .07, .28, .58)); head.add(fendas);
+  for (let i = 0; i < 7; i++) { const k = i / 6 * 2 - 1, t = cyl(.05, 0, i % 3 === 0 ? .3 : .19, dente, k * .31, .0 - (i % 3 === 0 ? .05 : 0), .55 - k * k * .16, 6); head.add(t); }
+  const jaw = new T.Group(); jaw.position.set(0, .06, .02); head.add(jaw);
+  jaw.add(rbox(.68, .16, .62, .07, pele, 0, -.16, .28), rbox(.5, .06, .5, .02, new T.MeshBasicMaterial({ color: '#6d0715' }), 0, -.06, .28));
+  for (let i = 0; i < 6; i++) { const k = (i + .5) / 6 * 2 - 1; jaw.add(cyl(0, .045, i % 5 === 0 ? .27 : .17, dente, k * .28, 0, .53 - k * k * .12, 6)); }
+  const lingua = rbox(.2, .05, .5, .02, new T.MeshPhongMaterial({ color: '#a11d33', shininess: 80 }), 0, -.02, .38); jaw.add(lingua);
+  head.add(rbox(.5, .22, .3, .05, new T.MeshBasicMaterial({ color: '#2a0207' }), 0, .02, .16));
+  // braços longos com cotovelo, dedos e garras
+  const dedos = [];
+  const arm = s => { const p = new T.Group(), e = new T.Group(); p.position.set(s * .88, 1.62, 0); const bi = membro(1.4, .2, .25, .13); bi.position.y = .08; p.add(bi, bola(.17, 0, -.5, .1, .8, 1.9, .8, carne));
+    e.position.y = -1.28; p.add(e); e.add(ball(.2, pele), espinho(.5, .1, 0, .05, -.3, -1.9), (() => { const q = membro(1.42, .15, .24, .11); q.position.y = .04; return q; })(), bola(.13, 0, -.5, .12, .8, 2.3, .8, carne), bola(.24, 0, -1.4, .02, 1, .85, .62)); for (let i = 0; i < 3; i++) e.add(espinho(.2, .05, s * .2, -.4 - i * .28, -.1, -.6, -s * 1.3));
+    for (let i = 0; i < 4; i++) { const f = new T.Group(); f.position.set((i - 1.5) * .13, -1.5, .04); f.add(rbox(.1, .36, .12, .04, pele, 0, -.15, 0)); const g2 = new T.Group(); g2.position.y = -.31; g2.add(rbox(.085, .28, .1, .035, carne, 0, -.1, 0)); const u = cyl(.05, 0, .46, osso, 0, -.42, .04, 6); u.rotation.x = -.18; g2.add(u); f.add(g2); f.rotation.z = (i - 1.5) * .12; f.userData.g = g2; e.add(f); dedos.push(f); }
+    p.rotation.z = s * .14; up.add(p); p.userData.e = e; return p; };
+  const leg = s => { const p = new T.Group(), j = new T.Group(); p.position.set(s * .34, 1.9, 0); const cx = membro(1.1, .26, .32, .17); cx.position.y = .1; p.add(cx, bola(.2, 0, -.35, .14, .85, 1.7, .7, carne));
+    j.position.y = -.95; p.add(j); j.add(ball(.22, pele, 0, 0, .04), espinho(.34, .09, 0, .05, .28, 1.2), (() => { const q = membro(.95, .17, .23, .12); q.position.y = .04; return q; })(), bola(.3, 0, -.84, .16, .85, .36, 1.35));
+    for (let i = -1; i <= 1; i++) { const u = cyl(0, .065, .3, osso, i * .14, -.88, .6, 6); u.rotation.x = PI / 2; j.add(u); }
+    p.userData.j = j; body.add(p); return p; };
+  const aL = arm(-1), aR = arm(1), lL = leg(-1), lR = leg(1);
+  // fumaça escura que sobe do corpo
+  const fum = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: new T.Color(tom(base, '#2a2a3a', .4)), transparent: true, opacity: .2, depthWrite: false }), 16); fum.frustumCulled = false; body.add(fum);
   up.rotation.x = .28;
   const esc = d.escala || 1; root.scale.setScalar(esc);
-  return { root, body, up, head, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), base: .28, h: 4.3 * esc, kind: 'monstro' };
+  const M = new T.Matrix4();
+  const vida = (r, t, acao, k) => {               // respira, pisca os olhos, range a mandíbula, mexe os dedos: nunca fica parado
+    const b = Math.sin(t * 2.1), bravo = ['atacar', 'gritar', 'surgir', 'rir'].includes(acao);
+    peito.scale.set(1 + b * .035, 1 + b * .02, 1 + b * .07);
+    jaw.rotation.x = bravo ? .62 + Math.sin(t * 23) * .07 : .16 + .16 * Math.max(0, Math.sin(t * 1.5)) + (acaso(Math.floor(t * 1.7)) > .7 ? Math.abs(Math.sin(t * 13)) * .16 : 0);
+    lingua.rotation.x = -.1 + Math.sin(t * 5) * .12;
+    const q = Math.floor(t * 1.6), f = t * 1.6 - q, tr = acaso(q) > .45 ? Math.sin(Math.min(f * 5, 1) * PI) : 0;   // tique de pescoço
+    r.head.rotation.z += (acaso(q + 9) - .5) * .9 * tr; r.head.rotation.y += (acaso(q + 5) - .5) * .7 * tr + Math.sin(t * .8) * .12; r.head.rotation.x += b * .04;
+    for (const g of olhos) { const s = 1 + Math.sin(t * 6) * .07; g.scale.set(s, acaso(Math.floor(t * 5)) > .95 ? .12 : s, s); }
+    dedos.forEach((f2, i) => { const c = bravo ? .1 : .3 + .28 * Math.sin(t * 2.6 + i * .8); f2.rotation.x = -c; f2.userData.g.rotation.x = -c * 1.3; });
+    trapos.forEach((p, i) => { p.rotation.x = Math.sin(t * 3 + i) * .16; });
+    r.eL.rotation.x += -.3 - b * .06 - (bravo ? .35 : 0); r.eR.rotation.x += -.3 + b * .06 - (bravo ? .35 : 0);
+    for (let i = 0; i < 16; i++) { const v = (t * (.16 + acaso(i) * .14) + acaso(i + 40)) % 1, a = i * 2.4 + t * .3, s = .12 + Math.sin(v * PI) * .26; M.makeScale(s, s * 1.3, s); M.setPosition(Math.sin(a) * (.7 + v * .5), .6 + v * 4.6, Math.cos(a) * .6 - .25); fum.setMatrixAt(i, M); }
+    fum.instanceMatrix.needsUpdate = true;
+  };
+  return { root, body, up, head, aL, aR, lL, lR, eL: aL.userData.e, eR: aR.userData.e, jL: lL.userData.j, jR: lR.userData.j, vida, perna: 1.9 * esc, esc, base: .28, h: 4.5 * esc, kind: 'monstro' };
 }
 
 function makeCriatura(d) {
@@ -224,7 +290,7 @@ function makeCriatura(d) {
   for (let i = 0; i < 6; i++) head.add(cyl(.07, 0, .28, glow('#f0f0e8'), -.4 + i * .16, -.38, .7, 5));
   const leg = (x, z) => { const p = new T.Group(); p.position.set(x, 1.25, z); p.add(pbox(.36, 1.25, .4, c, 0, -.62, 0)); body.add(p); return p; };
   const esc = d.escala || 1; root.scale.setScalar(esc);
-  return { root, body, up, head, aL: leg(-.55, .95), aR: leg(.55, .95), lL: leg(-.55, -.95), lR: leg(.55, -.95), base: 0, h: 2.6 * esc, kind: 'criatura' };
+  return { root, body, up, head, aL: leg(-.55, .95), aR: leg(.55, .95), lL: leg(-.55, -.95), lR: leg(.55, -.95), perna: 1.25 * esc, esc, base: 0, h: 2.6 * esc, kind: 'criatura' };
 }
 
 function makeFantasma(d) {
@@ -248,17 +314,32 @@ function setLimbs(r, aL, aR, lL, lR) {
   if (r.aL) r.aL.rotation.x = aL; if (r.aR) r.aR.rotation.x = aR;
   if (r.lL) r.lL.rotation.x = lL; if (r.lR) r.lR.rotation.x = lR;
 }
+/* o passo sai da distância andada (r.passo, montado em poseAtor), então o pé não patina e ninguém corre parado */
+function passo(r, bracos = true) {
+  const P = r.passo, A = P.A, s = Math.sin(P.ph), c = Math.cos(P.ph), run = P.run;
+  r.lL.rotation.x = s * A; r.lR.rotation.x = -s * A;
+  if (r.jL) { const K = (run ? 1.5 : .9) * Math.min(1, A * 1.7); r.jL.rotation.x = Math.max(0, -c) * K + .06; r.jR.rotation.x = Math.max(0, c) * K + .06; }
+  const L = r.perna / r.esc;
+  r.body.position.y += -(1 - Math.cos(A * s)) * L + (run ? Math.abs(c) * .17 * Math.min(1, A * 1.4) * L : 0);
+  if (!bracos) return;
+  const B = run ? Math.max(.5, A) : A * .9; r.aL.rotation.x = -s * B; r.aR.rotation.x = s * B;
+  if (r.eL && r.kind === 'pessoa') { const e = run ? -1.45 : -.22 - A * .3; r.eL.rotation.x = e; r.eR.rotation.x = e; r.up.rotation.y = s * (run ? .14 : .07); }
+}
+const LOCO = new Set(['andar', 'andar_costas', 'correr', 'fugir']);
+const SEM_PASSO = new Set(['flutuar', 'levado', 'cair', 'surgir', 'deitar', 'dormir', 'sentar', 'atacar', 'pular', 'comemorar', 'encolhido']);
 const ACOES = {
   parado(r, t) { const b = Math.sin(t * 2.2) * .04; setLimbs(r, b, -b, 0, 0); r.head.rotation.y = Math.sin(t * .9) * .08; },
-  andar(r, t) { const s = Math.sin(t * 7) * .65; setLimbs(r, s, -s, -s, s); r.body.position.y = Math.abs(Math.cos(t * 7)) * .06; },
-  andar_costas(r, t) { const s = Math.sin(t * 6) * .5; setLimbs(r, -s, s, s, -s); r.body.position.y = Math.abs(Math.cos(t * 6)) * .06; r.up.rotation.x = r.base - .12; },
-  correr(r, t) { const s = Math.sin(t * 12) * 1.1; setLimbs(r, s, -s, -s, s); r.up.rotation.x = r.base + .3; r.body.position.y = Math.abs(Math.cos(t * 12)) * .14; },
-  fugir(r, t) { const s = Math.sin(t * 13); setLimbs(r, -2.7 + s * .35, -2.7 - s * .35, -s * 1.1, s * 1.1); r.up.rotation.x = r.base + .2; r.body.position.y = Math.abs(Math.cos(t * 13)) * .16; },
+  andar(r, t) { passo(r); if (r.passo.run) r.up.rotation.x = r.base + .16; r.head.rotation.y = Math.sin(t * 1.1) * .1; },
+  andar_costas(r, t) { passo(r); r.up.rotation.x = r.base - .1; r.head.rotation.y = Math.sin(t * 1.7) * .3; },
+  correr(r, t) { passo(r); r.up.rotation.x = r.base + .26; r.head.rotation.x = -.14; },
+  fugir(r, t) { passo(r, false); const s = Math.sin(r.passo.ph); setLimbs(r, -2.75 + s * .3, -2.75 - s * .3, r.lL.rotation.x, r.lR.rotation.x); if (r.kind === 'pessoa') { r.aL.rotation.z = -.28 - s * .12; r.aR.rotation.z = .28 - s * .12; r.eL.rotation.x = r.eR.rotation.x = -.35 + s * .2; } r.up.rotation.x = r.base + .16; r.head.rotation.x = -.1; },
   rir(r, t) { const s = Math.sin(t * 14); setLimbs(r, -.75, -.75, 0, 0); r.up.rotation.x = r.base - .2 + s * .07; r.head.rotation.x = -.28 + s * .08; },
   acenar(r, t) { setLimbs(r, .05, -2.75, 0, 0); r.aR.rotation.z = .25 + Math.sin(t * 8) * .35; },
   apontar(r, t) { setLimbs(r, .05, -PI / 2, 0, 0); },
-  sentar(r, t) { setLimbs(r, -.55, -.55, -PI / 2, -PI / 2); r.body.position.y = -.42; r.head.rotation.y = Math.sin(t * .8) * .08; },
+  sentar(r, t) { setLimbs(r, -.55, -.55, -PI / 2, -PI / 2); if (r.jL) r.jL.rotation.x = r.jR.rotation.x = PI / 2; r.body.position.y = -.42; r.head.rotation.y = Math.sin(t * .8) * .08; },
   deitar(r, t) { setLimbs(r, 0, 0, 0, 0); r.body.rotation.x = -PI / 2; r.body.position.set(0, .35, 1.3); },
+  dormir(r, t) { ACOES.deitar(r, t); r.up.scale.z = 1 + Math.sin(t * 1.8) * .05; r.head.rotation.y = .12; },
+  ver_relogio(r, t) { setLimbs(r, -1.25, .04, 0, 0); if (r.eL) { const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), 1.2); q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), 1.42)); r.eL.quaternion.copy(q); } r.head.rotation.x = .3 + Math.sin(t * 2) * .03; r.head.rotation.y = -.12; },
   flutuar(r, t, k) { setLimbs(r, -.3, -.3, .25, -.15); if (r.aL) { r.aL.rotation.z = -.8; r.aR.rotation.z = .8; } r.body.position.y = 1 + Math.sin(t * 2) * .25; },
   cair(r, t, k) { const q = smooth(k * 1.6); r.body.rotation.x = -q * PI / 2; r.body.position.y = q * .3; setLimbs(r, -2.2 * q, -2.2 * q, .3 * q, -.2 * q); },
   tremer(r, t) { setLimbs(r, -1.0, -1.0, 0, 0); r.body.position.x = Math.sin(t * 48) * .035; r.head.rotation.z = Math.sin(t * 37) * .05; },
@@ -544,18 +625,22 @@ const CENARIOS = {
     for (const [x, z, ry] of [[-3.1, -52, 0], [3.2, -47, PI], [-3.2, -38, 0], [3.2, -33, PI], [-3.2, 12, 0], [3.2, 18, PI], [-3.2, 27, 0], [3.2, 35, PI], [3.2, -14, PI], [-3.2, -24, 0]]) g.add(carro(x, z, ry, pick(r, cc)));
     for (const z of [-34, -16, 12, 26]) luzinhas(g, -7.2, 7.2, 8.6, z, 16, noite, r);
     for (const sx of [-1, 1]) for (const z of [-22, -2, 20]) g.add(arbusto(sx * 7.0, z, r, '#3f8f3a', 'mix', .8));
-    return { x: [-6.9, 6.9], z: [-45, 38] };
+    const obst = [[-3.1, -52], [3.2, -47], [-3.2, -38], [3.2, -33], [-3.2, 12], [3.2, 18], [-3.2, 27], [3.2, 35], [3.2, -14], [-3.2, -24]].map(([x, z]) => ({ x, z, hx: 1, hz: 2.2 }));
+    for (const s of [-1, 1]) { obst.push({ x: s * 6.9, z: 0, hx: .8, hz: 70 }); for (const z of [-46, -33, -21, -9, 6, 18, 30]) obst.push({ x: s * 4.4, z: s < 0 ? z : z + 3, r: .6 }); }
+    return { x: [-6.9, 6.9], z: [-45, 38], faixas: [[-2, 2], [-5.5, -5.2], [5.2, 5.5]], obst };
   },
   praca(g, P, r, noite, apagado, hora) {
     g.add(plano(240, 240, 'grama', '#62a64a', '#58993f', 8, -.01)); g.add(plano(5, 90, 'calcada', '#e3d7bd', '#cbbd9d', 1.25, .02)); g.add(at(plano(70, 5, 'calcada', '#e3d7bd', '#cbbd9d', 1.25, .021), 0, -8));
-    g.add(cyl(4.2, 4.2, .9, '#d6d3cd', 0, .45, -8, 36), cyl(3.8, 3.8, .95, '#3b9fd8', 0, .5, -8, 36), cyl(.45, .6, 2.2, '#d6d3cd', 0, 1.6, -8, 16), cyl(1.6, 1.0, .35, '#d6d3cd', 0, 2.6, -8, 24), cyl(1.4, 1.4, .1, '#4aaee8', 0, 2.8, -8, 24));
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI, c = cyl(.03, .1, 1.6, new T.MeshLambertMaterial({ color: '#bfe8ff', transparent: true, opacity: .6 }), Math.sin(a) * 2.2, 1.7, -8 + Math.cos(a) * 2.2, 6); c.rotation.set(Math.cos(a) * .5, 0, -Math.sin(a) * .5); g.add(c); }
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; g.add(ball(.32, pick(r, ['#fb7185', '#fde047', '#f472b6', '#fb923c', '#a78bfa']), Math.sin(a) * 5.5, .35, -8 + Math.cos(a) * 5.5)); }
-    for (let i = 0; i < 34; i++) { const x = (r() < .5 ? -1 : 1) * (6 + r() * 30), z = -42 + r() * 66; if (Math.abs(z + 8) < 5 && Math.abs(x) < 20) continue; g.add(arvore(x, z, r, pick(r, ['#4f9d3a', '#3f8f3a', '#5fae43']))); }
-    for (let i = 0; i < 22; i++) g.add(arbusto((r() < .5 ? -1 : 1) * (4 + r() * 24), -36 + r() * 56, r, '#3f8f3a', r() < .6 ? 'mix' : null, .9));
-    for (const z of [-26, -18, -2, 8]) g.add(banco(-3.6, z, PI / 2), banco(3.6, z + 4, -PI / 2), lixeira(-3, z + 2));
-    for (const z of [-30, -14, 4, 16]) g.add(poste(-3, z, noite && !apagado, 0), poste(3, z + 3, noite && !apagado, PI));
-    for (const sx of [-1, 1]) for (let z = -44; z < 20; z += 9) { if (Math.abs(z + 8) < 6) continue; g.add(wbox(.9, .9, 7, '#2f7d32', sx * 3.1, .45, z + 3.5, .3)); for (let k = 0; k < 4; k++) g.add(ball(.1, pick(r, ['#fb7185', '#fde047', '#f9a8d4', '#fff']), sx * 3.1 + (r() - .5) * .6, .95, z + .6 + k * 1.7)); }
+    const tpt = new T.Texture(texSuperficie('calcada', '#e3d7bd', '#cbbd9d').image); tpt.colorSpace = T.SRGBColorSpace; tpt.needsUpdate = true; rep(tpt, 13, 13);
+    const piso = new T.Mesh(new T.CircleGeometry(8.2, 56), new T.MeshLambertMaterial({ map: tpt })); piso.rotation.x = -PI / 2; piso.position.set(0, .03, -8); piso.receiveShadow = true; g.add(piso);
+    const ft = fonte(noite); ft.position.set(0, 0, -8); g.add(ft);
+    const obst = [{ x: 0, z: -8, r: 5.1, duro: true }];
+    for (let i = 0; i < 8; i++) { const a = PI / 8 + i * PI / 4, x = Math.sin(a) * 7.7, z = -8 + Math.cos(a) * 7.7; if (Math.abs(x) < 3.4) continue; const ab = arbusto(x, z, r, '#3f8f3a', 'mix', .75); ab.position.y = .4; g.add(cyl(.8, .62, .6, '#c9bfae', x, .3, z, 20), ab); obst.push({ x, z, r: 1.3 }); }
+    for (let i = 0; i < 34; i++) { const x = (r() < .5 ? -1 : 1) * (6 + r() * 30), z = -42 + r() * 66; if (Math.abs(z + 8) < 5 && Math.abs(x) < 20 || Math.hypot(x, z + 8) < 10) continue; g.add(arvore(x, z, r, pick(r, ['#4f9d3a', '#3f8f3a', '#5fae43']))); }
+    for (let i = 0; i < 26; i++) { const x = (r() < .5 ? -1 : 1) * (6 + r() * 22), z = -36 + r() * 56; if (Math.hypot(x, z + 8) > 9.4) g.add(arbusto(x, z, r, '#3f8f3a', r() < .6 ? 'mix' : null, .9)); }
+    for (const z of [-28, -20, 3, 11]) { g.add(banco(-3.4, z, PI / 2), banco(3.4, z + 4, -PI / 2), lixeira(-3.3, z + 2.2)); obst.push({ x: -3.4, z, hx: .5, hz: 1.3 }, { x: 3.4, z: z + 4, hx: .5, hz: 1.3 }, { x: -3.3, z: z + 2.2, r: .5 }); }
+    for (const z of [-32, -17.5, 1, 16]) g.add(poste(-3, z, noite && !apagado, 0), poste(3, z, noite && !apagado, PI));
+    for (const sx of [-1, 1]) for (let z = -44; z < 20; z += 9) { if (z + 7 > -17 && z < 1) continue; g.add(wbox(.9, .9, 7, '#2f7d32', sx * 4.9, .45, z + 3.5, .3)); obst.push({ x: sx * 4.9, z: z + 3.5, hx: .5, hz: 3.6 }); for (let k = 0; k < 4; k++) g.add(ball(.1, pick(r, ['#fb7185', '#fde047', '#f9a8d4', '#fff']), sx * 4.9 + (r() - .5) * .6, .95, z + .6 + k * 1.7)); }
     // parquinho
     const sw = new T.Group(); sw.add(wbox(.25, 4.2, .25, '#ef4444', -2.5, 2.1, 0, .05), wbox(.25, 4.2, .25, '#ef4444', 2.5, 2.1, 0, .05), wbox(5.4, .25, .25, '#ef4444', 0, 4.15, 0, .05));
     for (const x of [-1, 1]) { sw.add(cyl(.025, .025, 3.4, '#6b7280', x - .5, 2.4, 0, 6), cyl(.025, .025, 3.4, '#6b7280', x + .5, 2.4, 0, 6), wbox(1.2, .1, .5, '#2563eb', x, .7, 0, .04)); } sw.position.set(-16, 0, -14); g.add(sw);
@@ -565,7 +650,7 @@ const CENARIOS = {
     morros(g, noite ? '#101c2e' : '#78ad66', -130, 8, r);
     for (let i = 0; i < 9; i++) { const h = 12 + r() * 14; g.add(box(10, h, 9, new T.MeshLambertMaterial({ map: windowsTex(pick(r, ['#e9d8a6', '#d7b9a8', '#b8c6dc']), P.janela, r, noite, apagado) }), -48 + i * 12, h / 2, -64)); }
     luzinhas(g, -3, 3, 7.2, -22, 14, noite, r, 1);
-    return { x: [-14, 14], z: [-32, 30] };
+    return { x: [-14, 14], z: [-32, 30], obst, faixas: [[-2.1, 2.1]], frente: [-6, -1.8], cruza: [-2.1, .6] };
   },
   floresta(g, P, r, noite) {
     g.add(plano(240, 240, 'terra', '#2f4a2a', '#26391f', 8, -.01)); g.add(plano(3.6, 90, 'terra', '#7a6648', '#5f4e36', 1.2, .02));
@@ -636,7 +721,7 @@ const CENARIOS = {
     for (let i = 0; i < 6; i++) { const cs = new T.Group(); const cor = pick(r, ['#f3e3b5', '#e7a79b', '#b9d6c3', '#c7d2ee']); cs.add(wbox(7, 4.6, 7, cor, 0, 2.3, 0, .06)); const tel = cyl(0, 6.3, 3.2, pick(r, ['#9b3b2e', '#6b4a8a', '#2f5d8a']), 0, 6.4, 0, 4); tel.rotation.y = PI / 4; cs.add(tel, wbox(1.5, 2.6, .12, '#8b5a2b', 0, 1.3, 3.55, .04), wbox(1.5, 1.4, .12, '#9ec9ea', -2.1, 2.8, 3.55, .04), wbox(1.5, 1.4, .12, '#9ec9ea', 2.1, 2.8, 3.55, .04)); cs.position.set(-24 + i * 9.6, 0, -62); g.add(cs); }
     morros(g, noite ? '#101c2e' : '#7bb26a', -120, 8, r);
     for (let i = 0; i < 24; i++) g.add(arvore((i % 2 ? 1 : -1) * (22 + r() * 22), -60 + r() * 100, r));
-    return { x: [-6.3, 6.3], z: [-42, 30] };
+    return { x: [-6.3, 6.3], z: [-42, 30], faixas: [[-2.8, 2.8]] };
   },
   vazio(g, P, r, noite) { g.add(chao('#101018')); g.add(plano(60, 60, 'ladrilho', '#171722', '#101018', 4, .01)); return { x: [-30, 30], z: [-30, 30] }; },
 };
@@ -669,10 +754,8 @@ function muralTex(r) { return cvs(256, 160, (c, W, H) => { c.fillStyle = '#c08a4
 Object.assign(CENARIOS, {
   quarto(g, P, r, noite) {
     paredes(g, '#b7c4e0', '#a8794a', 12, 12, 16, { papel: ['estrelas', '#c3d0ee', '#ffffff'], lambri: '#eef2fb', piso2: '#966a3d', tile: 4 });
-    const lencol = new T.MeshLambertMaterial({ map: papelTex('listras', '#f87171', '#fecaca', 3, 3) });
-    g.add(wbox(3.3, .8, 5.5, '#7c4a21', -3.9, .4, -3, .08), wbox(3.0, .45, 5.2, '#f8fafc', -3.9, 1.0, -3, .12), wbox(3.1, .35, 3.6, lencol, -3.9, 1.3, -1.9, .12), wbox(3.5, 2.6, .22, '#7c4a21', -3.9, 1.7, -5.75, .08), wbox(3.5, 1.4, .22, '#7c4a21', -3.9, 1.1, -.2, .08));
-    g.add(wbox(1.3, .4, .95, '#fff', -4.6, 1.45, -5.0, .16), wbox(1.3, .4, .95, '#fff', -3.2, 1.45, -5.0, .16));
-    ponha(g, ursinho('#b45309'), -3.9, 1.2, -1.2, .4).scale.setScalar(.85);
+    const cm = cama(); cm.position.set(-3.9, 0, -3); g.add(cm);
+    ponha(g, ursinho('#b45309'), -2.75, 1.5, -1.2, .4).scale.setScalar(.6);
     g.add(wbox(1.3, 1.35, 1.3, '#9a6b3a', -1.2, .68, -5.2, .06), cyl(.07, .07, .9, '#222', -1.2, 1.8, -5.2, 8), cyl(.38, .62, .65, noite ? glowF('#ffe9a8') : mat('#f1e3b0'), -1.2, 2.5, -5.2, 16), wbox(.5, .5, .5, '#ef4444', -.9, 1.6, -4.8, .06));
     janela(g, 2.2, 3.7, -5.76, P, noite); g.add(cortinas(3.8, 4.8, '#f59e9e', .5, 2.2, -5.55));
     for (const [x, y, w, h] of [[-.2, 4.6, 1.5, 2], [5.0, 4.2, 1.2, 1.7], [-1.9, 4.2, 1.0, 1.0]]) ponha(g, quadro(w, h, r), x, y, -5.76);
@@ -686,7 +769,7 @@ Object.assign(CENARIOS, {
     for (const [x, z, c] of [[-2.6, 1.4, '#ef4444'], [-1.9, 1.9, '#3b82f6'], [2.6, 2.4, '#22c55e'], [3.1, 3.6, '#facc15']]) { const b = wbox(.6, .6, .6, c, x, .3, z, .06); b.rotation.y = x * 3; g.add(b, decal(cvs(64, 64, (cc) => { cc.fillStyle = '#fff'; cc.font = '44px Lilita'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillText(pick(r, ['A', 'B', 'C', 'D']), 32, 34); }), .4, .4, x, .62, z, 0)); g.children[g.children.length - 1].rotation.x = -PI / 2; }
     g.add(ball(.4, '#fb923c', 2.9, .4, 1.0), ball(.4, '#60a5fa', -2.6, .4, 3.4));
     g.add(wbox(.7, .45, 1.1, '#f97316', -2.9, .22, 3.0, .15), wbox(.5, .35, .6, '#fde68a', -2.9, .55, 2.9, .1));
-    return { x: [-5.3, 5.3], z: [-5.3, 17], teto: 6.1, dentro: true };
+    return { x: [-5.3, 5.3], z: [-5.3, 17], teto: 6.1, dentro: true, cama: { x: -3.85, z: -4.8, y: 1.12, ocupar: cm.userData.ocupar } };
   },
   sala(g, P, r, noite) {
     paredes(g, '#e8d9b8', '#8a6a47', 14, 14, 16, { papel: ['listras', '#efe3c6', '#e3d0a5'], lambri: '#f6efdd', piso2: '#7b5b3d', tile: 4 });
@@ -724,8 +807,158 @@ Object.assign(CENARIOS, {
   },
 });
 
+/* ---------- peças animadas: cada uma registra em ANIM uma função do tempo global ---------- */
+let ANIM = [];
+const V3 = (x, y, z) => new T.Vector3(x, y, z);
+function gotas(n, raio, cor, op, fn) {            // n bolinhas; fn(i, t) devolve [x, y, z, escala, escala vertical]
+  const m = new T.InstancedMesh(new T.SphereGeometry(raio, 8, 6), new T.MeshBasicMaterial({ color: new T.Color(cor), transparent: true, opacity: op, depthWrite: false }), n), M = new T.Matrix4();
+  m.frustumCulled = false; ANIM.push(t => { for (let i = 0; i < n; i++) { const [x, y, z, s, sy] = fn(i, t); M.makeScale(s, sy || s, s); M.setPosition(x, y, z); m.setMatrixAt(i, M); } m.instanceMatrix.needsUpdate = true; });
+  return m; }
+function torno(pts, m, seg = 48) { const g = new T.Mesh(new T.LatheGeometry(pts.map(q => new T.Vector2(q[0], q[1])), seg), m); g.castShadow = g.receiveShadow = true; return g; }
+
+function fonte(noite) {                           // bacia, dois pratos, cortina d'água, jatos em arco e espuma
+  const g = new T.Group();
+  const pedra = new T.MeshPhongMaterial({ color: '#e4ded3', shininess: 20, side: T.DoubleSide, emissive: new T.Color('#8c8070'), emissiveIntensity: noite ? .12 : .34 }), pedra2 = new T.MeshPhongMaterial({ color: '#d3cbbc', shininess: 20, side: T.DoubleSide, emissive: new T.Color('#8c8070'), emissiveIntensity: noite ? .12 : .34 });
+  const aguaT = () => rep(cvs(256, 256, (c, W, H) => { c.fillStyle = '#39aee6'; c.fillRect(0, 0, W, H); const q = rng(4); c.lineCap = 'round'; for (let i = 0; i < 46; i++) { c.strokeStyle = q() < .5 ? 'rgba(255,255,255,.5)' : 'rgba(150,225,255,.6)'; c.lineWidth = 2 + q() * 4; const x = q() * W, y = q() * H, l = 14 + q() * 34; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l / 2, y - 9, x + l, y); c.stroke(); } }), 2, 2);
+  const agua = (r, y) => { const tx = aguaT(), m = new T.Mesh(new T.CircleGeometry(r, 48), new T.MeshPhongMaterial({ map: tx, emissive: new T.Color('#1787c4'), emissiveIntensity: noite ? .55 : .4, shininess: 90, specular: new T.Color('#9fdcff') })); m.rotation.x = -PI / 2; m.position.y = y; ANIM.push(t => { tx.offset.set(Math.sin(t * .5) * .08, t * .09); tx.rotation = Math.sin(t * .3) * .08; }); return m; };
+  g.add(torno([[4.5, 0], [4.5, .22], [4.2, .32], [4.2, .78], [4.42, .88], [4.48, 1.02], [4.4, 1.14], [3.95, 1.14], [3.85, 1.04], [3.85, .3]], pedra, 64));
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, b = wbox(.34, .6, .16, '#c3bbac', Math.sin(a) * 4.2, .55, Math.cos(a) * 4.2, .05); b.rotation.y = a; g.add(b); }
+  g.add(agua(3.9, .9));
+  g.add(torno([[.95, .5], [.95, .95], [.6, 1.1], [.34, 1.5], [.34, 1.8], [.5, 1.95], [1.2, 2.1], [1.85, 2.42], [1.95, 2.56], [1.82, 2.56], [1.5, 2.36], [.2, 2.3]], pedra));
+  g.add(agua(1.72, 2.47));
+  g.add(torno([[.3, 2.3], [.2, 2.7], [.22, 3.0], [.6, 3.14], [.98, 3.38], [1.04, 3.48], [.92, 3.48], [.7, 3.36], [.1, 3.3]], pedra2));
+  g.add(agua(.86, 3.42)); g.add(torno([[.16, 3.4], [.1, 3.65], [.17, 3.8], [.1, 3.95], [0, 4.0]], pedra2, 20));
+  const cortT = () => rep(cvs(256, 128, (c, W, H) => { const q = rng(8); for (let i = 0; i < 130; i++) { c.fillStyle = `rgba(${q() < .5 ? '255,255,255' : '170,228,255'},${.35 + q() * .5})`; const gx = q() * W, gy = q() * H, gw = 1 + q() * 3, gh = 24 + q() * 70; c.fillRect(gx, gy, gw, gh); c.fillRect(gx, gy - H, gw, gh); } }), 4, 1);
+  const cortina = (r0, y0, r1, y1) => { const tx = cortT(), pts = []; for (let i = 0; i <= 8; i++) { const k = i / 8; pts.push([r0 + (r1 - r0) * Math.sqrt(k), y0 + (y1 - y0) * k * k * .8 + (y1 - y0) * k * .2]); } const m = torno(pts, new T.MeshBasicMaterial({ map: tx, transparent: true, opacity: .6, side: T.DoubleSide, depthWrite: false })); m.castShadow = m.receiveShadow = false; ANIM.push(t => { tx.offset.y = -(t * 1.3) % 1; }); return m; };
+  g.add(cortina(1.95, 2.55, 2.35, .92), cortina(1.03, 3.47, 1.25, 2.48));
+  // jato do topo e dez jatos em arco, gota por gota
+  g.add(gotas(110, .034, '#e6f8ff', .85, (i, t) => { const k = (t * 1.15 + acaso(i)) % 1, a = i * 2.4, r = k * .62; return [Math.sin(a) * r, 3.95 + 3.1 * k - 3.6 * k * k, Math.cos(a) * r, .7 + acaso(i + 3) * .7, 1.5]; }));
+  const J = 10, N = 46; g.add(gotas(J * N, .042, '#d9f3ff', .8, (i, t) => { const j = i / N | 0, k = ((i % N) / N + t * .95) % 1, a = j / J * 2 * PI + .15, r = lerp(3.65, 2.55, k); return [Math.sin(a) * r + (acaso(i) - .5) * .07, 1.0 + 5.2 * k - 5.25 * k * k, Math.cos(a) * r + (acaso(i + 7) - .5) * .07, .75 + acaso(i + 2) * .6, 1.7]; }));
+  for (let j = 0; j < J; j++) { const a = j / J * 2 * PI + .15; g.add(cyl(.07, .1, .22, '#8b8478', Math.sin(a) * 3.65, .98, Math.cos(a) * 3.65, 8));
+    for (let q = 0; q < 2; q++) { const an = new T.Mesh(new T.RingGeometry(.8, 1, 24), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); an.rotation.x = -PI / 2; an.position.set(Math.sin(a) * 2.55, .915 + q * .004, Math.cos(a) * 2.55); ANIM.push(t => { const k = (t * .9 + q * .5 + acaso(j)) % 1; an.scale.setScalar(.06 + k * .42); an.material.opacity = (1 - k) * .75; }); g.add(an); } }
+  g.add(gotas(150, .045, '#ffffff', .7, (i, t) => { const k = (t * 1.6 + acaso(i)) % 1, a = i * 2.39996, r = 2.35 + (acaso(i + 5) - .3) * .45 * k; return [Math.sin(a) * r, .92 + Math.sin(k * PI) * .26, Math.cos(a) * r, .5 + acaso(i + 1)]; }));
+  return g;
+}
+
+function chama(h, r, sem, c0, c1, c2) {           // língua de fogo: gota que ondula, com degradê da base à ponta
+  const NY = 12, pts = []; for (let i = 0; i <= NY; i++) { const k = i / NY; pts.push(new T.Vector2(r * Math.pow(Math.max(0, Math.sin(PI * Math.pow(k, .55))), .85) * (1 - k * .35) + .001, k * h)); }
+  const ge = new T.LatheGeometry(pts, 12), P = ge.attributes.position, b = P.array.slice(), cor = new Float32Array(P.count * 3), A = new T.Color(c0), B = new T.Color(c1), C = new T.Color(c2), q = new T.Color();
+  for (let i = 0; i < P.count; i++) { const k = b[i * 3 + 1] / h; q.copy(k < .45 ? A : B).lerp(k < .45 ? B : C, k < .45 ? k / .45 : (k - .45) / .55); cor.set([q.r, q.g, q.b], i * 3); }
+  ge.setAttribute('color', new T.BufferAttribute(cor, 3));
+  const m = new T.Mesh(ge, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .93, fog: false }));
+  ANIM.push(t => { const viva = .82 + .2 * Math.sin(t * 9 + sem * 5) + .13 * Math.sin(t * 15.7 + sem * 9);
+    for (let i = 0; i < P.count; i++) { const y = b[i * 3 + 1], k = y / h, w = k * k * h; P.setXYZ(i, b[i * 3] * (1 - k * .1) + Math.sin(t * 7 - k * 5 + sem * 4) * .17 * w, y * viva, b[i * 3 + 2] + Math.cos(t * 6.1 - k * 4.4 + sem * 7) * .13 * w); } P.needsUpdate = true; });
+  return m; }
+const roda = (n, f) => { for (let i = 0; i < n; i++) f(i, i / n * 2 * PI); };
+
+/* objetos prontos: "forma" no storyboard. Origem na base, no centro. */
+const PROPS = {
+  fonte: (o, n) => fonte(n),
+  fogueira(o) {
+    const g = new T.Group(), casca = ['#6b4226', '#5a3620', '#7a4d2d'];
+    g.add(cyl(1.05, 1.12, .08, '#2c2522', 0, .04, 0, 24));
+    roda(12, (i, a) => { const b = ball(.24, ['#8d8a86', '#75716d', '#a19d97'][i % 3], Math.sin(a) * 1.18, .15, Math.cos(a) * 1.18); b.scale.set(1.15, .8, .95); b.rotation.y = a + i; g.add(b); });
+    roda(7, (i, a) => { const s = new T.Group(); s.position.set(Math.sin(a) * .78, .1, Math.cos(a) * .78); s.rotation.set(-Math.cos(a) * .85, 0, Math.sin(a) * .85); s.add(cyl(.12, .15, 1.35, casca[i % 3], 0, .62, 0, 9), cyl(.1, .125, .34, '#1c1411', 0, 1.2, 0, 9), cyl(.105, .105, .03, glow('#ff7a1c'), 0, 1.38, 0, 9), cyl(.155, .155, .03, '#d9a878', 0, -.06, 0, 9)); g.add(s); });
+    g.add(gotas(26, .11, '#ff6a14', .95, (i, t) => { const a = i * 2.4, r = Math.sqrt(acaso(i)) * .75; return [Math.sin(a) * r, .1, Math.cos(a) * r, .55 + .4 * Math.abs(Math.sin(t * 2.4 + i)), .5]; }));
+    roda(8, (i, a) => { const c = chama(1.25 + acaso(i) * .55, .3, i + .3, '#ffb021', '#ff6a13', '#d81f0a'); c.position.set(Math.sin(a) * .46, .12, Math.cos(a) * .46); g.add(c); });
+    roda(5, (i, a) => { const c = chama(1.75 + acaso(i + 20) * .5, .3, i + 12, '#ffe04a', '#ff9a1f', '#f2440f'); c.position.set(Math.sin(a + .4) * .24, .15, Math.cos(a + .4) * .24); g.add(c); });
+    const nuc = chama(1.5, .34, 31, '#fffbe0', '#ffe366', '#ffae2b'); nuc.position.y = .16; nuc.position.z = .12; g.add(nuc);
+    const hl = halo('#ff8a2a', 4.6, .5); hl.position.y = 1; g.add(hl);
+    g.add(gotas(34, .035, '#ffd56b', 1, (i, t) => { const k = (t * (.32 + acaso(i) * .3) + acaso(i + 9)) % 1, a = i * 2.4; return [Math.sin(a + t) * (.25 + k * .7), .8 + k * 3.1, Math.cos(a * 1.3 + t * .8) * (.25 + k * .7), (1 - k) * 1.25 + .05]; }));
+    g.add(gotas(12, .3, '#55504e', .16, (i, t) => { const k = (t * .22 + i / 12) % 1; return [Math.sin(i + t * .6) * k * .7, 1.9 + k * 2.6, Math.cos(i * 2 + t * .5) * k * .5, .4 + k * 1.3]; }));
+    if (o.luz !== false) { const L = new T.PointLight('#ff8f3a', 26, 13, 1.5); L.position.set(0, 1.6, .5); ANIM.push(t => { L.intensity = 26 + Math.sin(t * 11) * 4 + Math.sin(t * 17.3) * 3; L.position.x = Math.sin(t * 7) * .09; }); g.add(L); }
+    return g; },
+  relogio(o) {                                    // mostrador redondo com ponteiros, ou digital se tiver "texto"/"conta"
+    const g = new T.Group(), R = (o.tam ? o.tam[0] : 2) / 2, aro = o.cor || '#1f2937', k = new T.Group(); k.position.y = R * (o.pulso ? 2.1 : 1); k.scale.setScalar(R); g.add(k);
+    if (o.pulso) { const cp = o.cor_pulseira || '#7c2d12'; k.add(rbox(.95, 1.5, .16, .07, cp, 0, 1.35, -.1), rbox(.95, 1.5, .16, .07, cp, 0, -1.35, -.1)); for (let i = 0; i < 4; i++) { const f = cyl(.05, .05, .03, '#1c0d06', 0, -1.2 - i * .22, 0, 10); f.rotation.x = PI / 2; k.add(f); } }
+    if (o.texto || o.conta) { k.add(rbox(2, 1.5, .34, .16, aro), telaDigital(o, 1.66, 1.14, .176)); if (o.pulso) k.add(rbox(.1, .26, .16, .04, '#9ca3af', 1.04, .2, 0)); return g; }
+    const corpo = cyl(1, 1, .26, aro, 0, 0, 0, 56); corpo.rotation.x = PI / 2; const anel = new T.Mesh(new T.TorusGeometry(.95, .085, 14, 64), pm(o.cor_aro || '#e7b93c')); anel.position.z = .13; anel.castShadow = true;
+    const face = new T.Mesh(new T.CircleGeometry(.9, 56), new T.MeshPhongMaterial({ map: mostradorTex(o.cor_fundo || '#fffdf5'), shininess: 60, emissive: new T.Color('#ffffff'), emissiveIntensity: .12 })); face.position.z = .135;
+    const pont = (l, w, c, z) => { const p = new T.Group(); p.add(rbox(w, l, .035, .012, c, 0, l / 2 - .09, 0)); p.position.z = z; return p; };
+    const hh = pont(.56, .085, '#1f2937', .165), mm = pont(.82, .06, '#1f2937', .19), ss = pont(.84, .025, '#e11d2e', .215), pino = cyl(.075, .075, .09, '#e11d2e', 0, 0, .2, 20); pino.rotation.x = PI / 2;
+    k.add(corpo, anel, face, hh, mm, ss, pino); if (o.pulso) k.add(rbox(.16, .24, .2, .05, o.cor_aro || '#e7b93c', 1.07, 0, 0));
+    const [h0, m0] = String(o.hora || '10:10').split(':').map(Number), vel = o.rapidez || 0;   // rapidez = minutos que passam por segundo de vídeo
+    ANIM.push((t, lt) => { const min = (h0 || 0) * 60 + (m0 || 0) + lt * vel; hh.rotation.z = -min / 720 * 2 * PI; mm.rotation.z = -min / 60 * 2 * PI; const s = Math.floor(lt), f = smooth((lt - s) * 7); ss.rotation.z = -(s + f) / 60 * 2 * PI; });
+    return g; },
+  pizza(o) {
+    const g = new T.Group(), n = clamp(o.fatias ?? 8, 0, 8), y0 = o.caixa === false ? 0 : .14;
+    if (o.caixa !== false) { const c = '#d6a870', c2 = '#c08f55'; g.add(wbox(2.5, .1, 2.5, c, 0, .05, 0, .03)); for (const s of [-1, 1]) g.add(wbox(2.5, .3, .07, c2, 0, .16, s * 1.22, .02), wbox(.07, .3, 2.5, c2, s * 1.22, .16, 0, .02));
+      const tp = new T.Group(); tp.position.set(0, .3, -1.24); tp.add(wbox(2.5, 2.5, .08, c, 0, 1.25, 0, .03)); const a = cvs(256, 256, (q) => { q.translate(128, 128); q.strokeStyle = '#c81e1e'; q.lineWidth = 8; q.beginPath(); q.arc(0, 0, 104, 0, 2 * PI); q.stroke(); q.fillStyle = '#c81e1e'; q.font = '70px Lilita'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('PIZZA', 0, 6); }); tp.add(decal(a, 2.1, 2.1, 0, 1.25, .05)); tp.rotation.x = -.35; g.add(tp);
+      g.add(wbox(2.3, .02, 2.3, '#efe3cf', 0, .115, 0, .005)); }
+    const fatia = (ang, bite, cx, cz, esc) => { const R = 1.08, th = PI / 4, P = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+      // contorno da fatia; a mordida são três arcos que comem a lateral
+      const contorno = (R1, m) => { const s = new T.Shape(); s.moveTo(...P(m * 2.2 + .001, th / 2)); s.lineTo(...P(R1 * .3, m)); if (bite) for (let j = 0; j <= 18; j++) { const u = j / 18, r = R1 * (.3 + .48 * u); s.lineTo(...P(r, m + (.26 + .07 * Math.abs(Math.sin(u * 3 * PI))) * Math.pow(Math.sin(u * PI), .35))); } s.lineTo(...P(R1, m * .6)); for (let i = 1; i <= 8; i++) s.lineTo(...P(R1, m * .6 + (th - m * 1.2) * i / 8)); s.closePath(); return s; };
+      const f = new T.Group(), ext = (s, d, c) => { const e = new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .018, bevelThickness: .018, bevelSegments: 2 }), pm(c)); e.castShadow = e.receiveShadow = true; return e; };
+      const qj = ext(contorno(R * .88, .035), .035, '#ffc93c'); qj.position.z = .055; f.add(ext(contorno(R, 0), .05, '#d9963f'), qj);
+      const bd = new T.Mesh(new T.TorusGeometry(R * .95, .085, 10, 14, th - .04), pm('#b96a24')); bd.position.z = .075; bd.rotation.z = .02; bd.castShadow = true; f.add(bd);
+      for (const [r, a, z] of [[.78, .16, .12], [.8, .58, .12], [.5, .54, .09]]) { const [x, y] = P(r, a), p = cyl(z, z, .035, '#c62f22', x, y, .12, 18), p2 = cyl(z * .78, z * .78, .04, '#dd4a36', x, y, .123, 18); p.rotation.x = p2.rotation.x = PI / 2; if (!(bite && a < .3)) f.add(p, p2); }
+      for (const [r, a] of [[.64, .6], [.66, .42], [.9, .4]]) { const [x, y] = P(r, a), l = ball(.05, '#3d9a35', x, y, .13); l.scale.set(1.3, .7, .35); l.rotation.z = a * 5; f.add(l); }
+      const w = new T.Group(); w.add(f); f.rotation.x = -PI / 2; w.rotation.y = ang; w.position.set(cx, y0, cz); w.scale.setScalar(esc); return w; };
+    if (n === 1) g.add(fatia(PI / 2 - PI / 8, !!o.mordida, 0, .95, 1.5)); else for (let i = 0; i < n; i++) g.add(fatia(i * PI / 4 + PI / 2, false, 0, 0, 1));
+    if (n && o.vapor !== false && !o.mordida) g.add(gotas(10, .07, '#ffffff', .12, (i, t) => { const k = (t * .35 + i / 10) % 1; return [Math.sin(i * 2 + t) * .35, .3 + k * 1.3, Math.cos(i * 3) * .35, .5 + k * 1.2]; }));
+    return g; },
+  mesa(o) { const [w, h, d] = o.tam || [3.4, 1.5, 2.2], g = new T.Group(), c = o.cor || '#dc2626', lado = mat('#fff7ed'), tp = new T.Mesh(rgeo(w, .1, d, .04), [lado, lado, new T.MeshLambertMaterial({ map: papelTex('xadrez', '#fff7ed', c, 2, 1.4) }), lado, lado, lado]); tp.position.y = h - .05; tp.receiveShadow = tp.castShadow = true; g.add(tp);
+    const saia = (l, x, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(l, .4), new T.MeshLambertMaterial({ map: papelTex('xadrez', '#fff7ed', c, l / 1.7, .25), side: T.DoubleSide })); m.position.set(x, h - .27, z); m.rotation.y = ry; return m; };
+    g.add(saia(w, 0, d / 2, 0), saia(w, 0, -d / 2, PI), saia(d, w / 2, 0, PI / 2), saia(d, -w / 2, 0, -PI / 2)); for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(wbox(.18, h - .1, .18, '#6b4423', x * (w / 2 - .25), h / 2 - .05, z * (d / 2 - .25), .04)); return g; },
+  cadeira(o) { const c = o.cor || '#b45309', g = new T.Group(); g.add(wbox(1, .12, 1, c, 0, .95, 0, .05), wbox(1, .28, .1, c, 0, 2.1, -.45, .05), wbox(1, .2, .1, c, 0, 1.6, -.45, .05)); for (const x of [-1, 1]) g.add(wbox(.12, .95, .12, c, x * .42, .47, .42, .03), wbox(.12, 2.25, .12, c, x * .42, 1.12, -.45, .03)); return g; },
+  cama: o => cama(o.cor),
+  nuvem(o) { const w = (o.tam ? o.tam[0] : 2.2) / 2.2, g = new T.Group(), cr = new T.Color(o.cor || '#8a96a5'), m = new T.MeshPhongMaterial({ color: cr, shininess: 6, emissive: cr, emissiveIntensity: .16 }), n = new T.Group(); n.scale.setScalar(w); g.add(n);
+    for (const [x, y, z, r] of [[0, .42, 0, .55], [-.55, .3, .05, .42], [.58, .32, 0, .45], [-.95, .2, 0, .27], [1.0, .2, .04, .28], [.2, .25, .32, .38], [-.28, .24, .34, .36], [.1, .22, -.32, .4]]) { const b = ball(r, m, x, y, z); b.scale.y = .86; n.add(b); }
+    ANIM.push(t => { n.position.y = Math.sin(t * 1.7) * .05; n.scale.set(w * (1 + Math.sin(t * 2.1) * .02), w, w); });
+    if (o.chuva) { const q = o.queda || 3; g.add(gotas(46, .03, '#7cc8ff', .9, (i, t) => { const k = (t * (1.5 + acaso(i) * .5) + acaso(i + 3)) % 1; return [(acaso(i + 11) - .5) * 1.9 * w, .05 - k * q, (acaso(i + 23) - .5) * .9 * w, 1, 4.2]; }), gotas(22, .035, '#bfe6ff', .8, (i, t) => { const k = (t * 2 + acaso(i)) % 1, a = i * 2.4, c = Math.floor(t * 2 + acaso(i)); return [(acaso(i + c) - .5) * 1.9 * w + Math.sin(a) * k * .16, .05 - q + Math.sin(k * PI) * .14, (acaso(i + c + 50) - .5) * .9 * w + Math.cos(a) * k * .16, 1 - k * .5]; })); }
+    return g; },
+  carta(o) { const g = new T.Group(); g.add(rbox(1.5, 1, .06, .025, o.cor || '#fff8e7', 0, .5, 0, false)); g.add(decal(cvs(384, 256, (c, W, H) => { c.fillStyle = o.cor || '#fff8e7'; c.fillRect(0, 0, W, H); c.strokeStyle = '#b9a27a'; c.lineWidth = 5; c.beginPath(); c.moveTo(6, 6); c.lineTo(W / 2, H * .58); c.lineTo(W - 6, 6); c.moveTo(6, H - 6); c.lineTo(W * .38, H * .46); c.moveTo(W - 6, H - 6); c.lineTo(W * .62, H * .46); c.stroke(); c.strokeRect(4, 4, W - 8, H - 8); c.fillStyle = '#b91c1c'; c.beginPath(); c.arc(W / 2, H * .58, 30, 0, 2 * PI); c.fill(); c.fillStyle = '#f7d9a8'; c.font = '34px Lilita'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.texto || '', W / 2, H * .59); }), 1.44, .94, 0, .5, .034)); return g; },
+  papel(o) { const g = new T.Group(); g.add(rbox(1.1, 1.4, .04, .015, '#fffdf3', 0, .7, 0, false)); g.add(decal(cvs(256, 326, (c, W, H) => { c.fillStyle = '#fffdf3'; c.fillRect(0, 0, W, H); c.fillStyle = '#a9c3e6'; for (let y = 50; y < H; y += 34) c.fillRect(14, y, W - 28, 3); c.fillStyle = '#1f2937'; c.textAlign = 'center'; let s = 50; const ls = String(o.texto || '').split('|'); c.font = `${s}px Lilita`; const mw = Math.max(1, ...ls.map(l => c.measureText(l).width)); if (mw > W - 36) { s *= (W - 36) / mw; c.font = `${s}px Lilita`; } ls.forEach((l, i) => c.fillText(l, W / 2, H / 2 + (i - (ls.length - 1) / 2) * s * 1.2 + s * .3)); }), 1.06, 1.36, 0, .7, .024)); return g; },
+  bolo(o) { const g = new T.Group(), n = o.velas ?? 5; g.add(cyl(1.15, 1.15, .06, '#f8fafc', 0, .03, 0, 40), cyl(.95, .95, .6, o.cor || '#f9a8d4', 0, .36, 0, 40), cyl(.62, .62, .5, '#fff7ed', 0, .9, 0, 36)); roda(16, (i, a) => g.add(ball(.1, '#fff', Math.sin(a) * .9, .66, Math.cos(a) * .9))); roda(10, (i, a) => g.add(ball(.08, PAL[i % 8], Math.sin(a) * .64, .68, Math.cos(a) * .64)));
+    for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, x = n > 1 ? Math.sin(a) * .38 : 0, z = n > 1 ? Math.cos(a) * .38 : 0; g.add(cyl(.045, .045, .36, PAL[(i * 3) % 8], x, 1.32, z, 10)); if (o.apagadas) continue; const f = chama(.26, .065, i * 3, '#fff6c8', '#ffc83a', '#ff7a1a'); f.position.set(x, 1.5, z); g.add(f); const h = halo('#ffb347', .7, .5); h.position.set(x, 1.6, z); g.add(h); } return g; },
+  vela(o) { const g = new T.Group(); g.add(cyl(.36, .42, .08, '#b08d3c', 0, .04, 0, 24), cyl(.17, .19, .9, o.cor || '#fff7e0', 0, .52, 0, 20), cyl(.015, .015, .12, '#222', 0, 1.02, 0, 6)); if (!o.apagadas) { const f = chama(.42, .1, 2, '#fff6c8', '#ffc83a', '#ff7a1a'); f.position.y = 1.02; const h = halo('#ffb347', 1.8, .6); h.position.y = 1.2; g.add(f, h); } return g; },
+  presente(o) { const g = new T.Group(), c = o.cor || '#ef4444', l = o.cor_laco || '#fde047'; g.add(rbox(1.3, 1, 1.3, .06, c, 0, .5, 0), rbox(1.42, .24, 1.42, .05, c, 0, 1.08, 0), rbox(.24, 1.22, 1.45, .02, l, 0, .61, 0), rbox(1.45, 1.22, .24, .02, l, 0, .61, 0)); for (const s of [-1, 1]) { const a = new T.Mesh(new T.TorusGeometry(.2, .07, 10, 20), pm(l)); a.position.set(s * .2, 1.36, 0); a.rotation.z = s * .5; a.scale.x = 1.3; g.add(a); } g.add(ball(.11, l, 0, 1.28, 0)); return g; },
+  espelho(o) { const g = new T.Group(); g.add(rbox(1.9, 3.3, .16, .07, o.cor || '#c9962f', 0, 1.75, 0)); g.add(decal(cvs(128, 224, (q, W, H) => { const gr = q.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#e6f6ff'); gr.addColorStop(.5, '#9cc9e2'); gr.addColorStop(1, '#d3ecf8'); q.fillStyle = gr; q.fillRect(0, 0, W, H); q.fillStyle = 'rgba(255,255,255,.55)'; for (const [x, w] of [[20, 22], [54, 9]]) { q.beginPath(); q.moveTo(x + 50, 0); q.lineTo(x + 50 + w, 0); q.lineTo(x - 20 + w, H); q.lineTo(x - 20, H); q.fill(); } }), 1.56, 2.96, 0, 1.75, .085)); for (const s of [-1, 1]) g.add(wbox(.16, .3, .8, '#7c5a1e', s * .7, .12, 0, .04)); return g; },
+  porta(o) { const g = new T.Group(); porta(g, 0, 0, 0, o.cor || '#8b5a2b'); if (o.tranca) g.add(rbox(1.5, .16, .12, .03, '#9ca3af', 0, 2.7, .24), rbox(.34, .4, .16, .06, '#eab308', .5, 2.45, .28)); return g; },
+  livro(o) { const g = new T.Group(), c = o.cor || '#7c2d12'; g.add(rbox(1.3, 1.7, .08, .03, c, 0, .85, .14), rbox(1.3, 1.7, .08, .03, c, 0, .85, -.14), rbox(1.2, 1.6, .24, .02, '#fffbea', .03, .85, 0, false), rbox(.1, 1.7, .36, .03, c, -.62, .85, 0)); g.add(placa(o.texto || 'REGRAS', c, '#fde68a', 1, .42, 0, 1.15, .186)); return g; },
+  celular(o) { const g = new T.Group(); g.add(rbox(1, 2, .12, .05, '#111827', 0, 1, 0)); g.add(decal(cvs(160, 330, (c, W, H) => { c.fillStyle = o.cor || '#1d4ed8'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; rr(c, 12, 110, W - 24, 90, 16); c.fill(); c.fillStyle = '#111'; c.font = '28px Lilita'; c.textAlign = 'center'; c.textBaseline = 'middle'; const l = String(o.texto || 'OI').split('|'); l.forEach((q, i) => c.fillText(q, W / 2, 155 + (i - (l.length - 1) / 2) * 32, W - 40)); }), .88, 1.82, 0, 1, .064, 0, false, true)); return g; },
+};
+function mostradorTex(fundo) { return cvs(512, 512, (c) => { c.fillStyle = fundo; c.fillRect(0, 0, 512, 512); c.translate(256, 256); c.fillStyle = c.strokeStyle = '#1f2937'; c.lineCap = 'round';
+  for (let i = 0; i < 60; i++) { const a = i * PI / 30, g = i % 5 === 0; c.lineWidth = g ? 12 : 4; c.beginPath(); c.moveTo(Math.sin(a) * (g ? 218 : 228), -Math.cos(a) * (g ? 218 : 228)); c.lineTo(Math.sin(a) * 240, -Math.cos(a) * 240); c.stroke(); }
+  c.font = '66px Lilita'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 1; i <= 12; i++) { const a = i * PI / 6; c.fillText(String(i), Math.sin(a) * 172, -Math.cos(a) * 172 + 4); } }); }
+function telaDigital(o, w, h, z, giro = 0) {      // visor digital; "conta": [de, até] em segundos corre durante a cena
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; const cor = o.cor_texto || '#4ade80'; let ult = null;
+  const des = s => { if (s === ult) return; ult = s; const g = c.getContext('2d'), W = c.width, H = c.height; g.fillStyle = '#07130d'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, 0, W, H * .4); let f = H * .6; g.font = `${f}px Lilita`; const m = g.measureText(s).width; if (m > W * .88) { f *= W * .88 / m; g.font = `${f}px Lilita`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = cor; g.shadowBlur = 16; g.fillStyle = cor; g.fillText(s, W / 2, H * .54); g.shadowBlur = 0; tx.needsUpdate = true; };
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx })); m.position.z = z; m.rotation.z = giro;
+  const fmt = s => { s = Math.max(0, Math.round(s)); return `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  des(o.conta ? fmt(o.conta[0]) : String(o.texto || '00:00')); if (o.conta) ANIM.push((t, lt, k) => des(fmt(lerp(o.conta[0], o.conta[1], k))));
+  return m; }
+function relogioPulso(d) {                        // relógio no antebraço esquerdo; o texto corre ao longo do braço, como num relógio de verdade
+  const g = new T.Group(), c = d.cor_relogio || '#111827'; g.position.y = -.26; g.add(rbox(.47, .2, .49, .07, c), rbox(.42, .46, .1, .04, c, 0, 0, .25), rbox(.46, .5, .05, .02, d.cor_aro || '#cbd5e1', 0, 0, .24));
+  if (!d.relogio_ponteiro) g.add(telaDigital({ texto: d.relogio_texto || '12:00', conta: d.relogio_conta, cor_texto: d.cor_visor }, .42, .34, .304, -PI / 2));
+  else { const f = new T.Mesh(new T.CircleGeometry(.19, 30), new T.MeshBasicMaterial({ map: mostradorTex('#fffdf5') })); f.position.z = .304; f.rotation.z = -PI / 2; g.add(f); }
+  return g; }
+function cama(cor) {                              // 3.3 x 5.6, cabeceira em -z; com alguém deitado, troca a coberta lisa pela com volume
+  const g = new T.Group(), len = () => new T.MeshLambertMaterial({ map: papelTex('listras', cor || '#f87171', '#fecaca', 3, 3) });
+  g.add(wbox(3.3, .8, 5.5, '#7c4a21', 0, .4, 0, .08), wbox(3.0, .45, 5.2, '#f8fafc', 0, 1.0, 0, .12), wbox(3.5, 2.6, .22, '#7c4a21', 0, 1.7, -2.75, .08), wbox(3.5, 1.4, .22, '#7c4a21', 0, 1.1, 2.8, .08));
+  g.add(wbox(1.35, .34, .95, '#fff', -.72, 1.38, -2.05, .15), wbox(1.35, .34, .95, '#fff', .72, 1.38, -2.05, .15));
+  const vazia = wbox(3.1, .35, 3.6, len(), 0, 1.3, 1.1, .12); g.add(vazia);
+  const cheia = new T.Group(); cheia.add(wbox(3.12, .62, 3.5, len(), 0, 1.46, 1.05, .26), wbox(3.16, .3, .55, '#fff7f7', 0, 1.66, -.62, .13)); cheia.visible = false; g.add(cheia);
+  g.userData.ocupar = () => { vazia.visible = false; cheia.visible = true; ANIM.push(t => { cheia.scale.y = 1 + Math.sin(t * 1.8) * .012; }); };
+  return g; }
+
 /* ---------- montagem da cena ---------- */
+function bandeira(o) {                         // mastro + pano em listras, com onda parada
+  const [w, h] = o.tam || [1.8, 1.2], alt = o.mastro || 4, cs = o.cores || ['#ffffff'], g = new T.Group();
+  const tex = cvs(256, 170, (c, W, H) => { cs.forEach((k, i) => { c.fillStyle = k; c.fillRect(0, i * H / cs.length, W, H / cs.length + 1); });
+    if (o.texto) { c.fillStyle = o.cor_texto || '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '96px Lilita'; c.lineWidth = 12; c.strokeStyle = '#111'; c.strokeText(o.texto, W / 2, H * .54); c.fillText(o.texto, W / 2, H * .54); } });
+  const geo = new T.PlaneGeometry(w, h, 14, 1), v = geo.attributes.position;
+  for (let i = 0; i < v.count; i++) { const u = v.getX(i) / w + .5; v.setZ(i, Math.sin(u * 7) * .14 * u); v.setY(i, v.getY(i) + Math.sin(u * 5) * .06 * u); }
+  const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide })); m.position.set(w / 2 + .05, alt - h / 2 - .05, 0);
+  g.add(cyl(.06, .06, alt, '#8b5a2b', 0, alt / 2, 0, 8), m);
+  const p = o.pos || [0, 0, 0]; g.position.set(p[0], p[1], p[2]); g.rotation.y = (o.gira || 0) * PI / 180; g.rotation.z = (o.inclina || 0) * PI / 180;
+  return g;
+}
 function objeto(o) {
+  if (PROPS[o.forma]) { const g = new T.Group(), m = PROPS[o.forma](o, noiteAgora), p = o.pos || [0, 0, 0]; g.add(m); g.position.set(p[0], p[1], p[2]); g.rotation.y = (o.gira || 0) * PI / 180; if (o.inclina) g.rotation.z = o.inclina * PI / 180; g.scale.setScalar(o.escala || 1); return g; }
+  if (!['bandeira', 'placa', 'esfera', 'cilindro', 'cone', 'caixa', undefined].includes(o.forma)) throw new Error(`objeto "${o.forma}" não existe (use: ${Object.keys(PROPS).join(', ')}, placa, bandeira, caixa, esfera, cilindro, cone)`);
+  if (o.forma === 'bandeira') return bandeira(o);
+  if (o.forma === 'placa') { const [w, h] = o.tam || [3, 1], p = o.pos || [0, 0, 0]; const m = placa(o.texto || '', o.cor || '#111827', o.cor_texto || '#ffffff', w, h, p[0], p[1] + h / 2, p[2], (o.gira || 0) * PI / 180); m.material.side = T.DoubleSide; return m; }
   const t = o.tam || [1, 1, 1], m = o.brilha ? glow(o.cor || '#fff') : mat(o.cor || '#ccc', o.opacidade != null ? { transparent: true, opacity: o.opacidade } : {});
   let mesh;
   if (o.forma === 'esfera') { mesh = ball(t[0] / 2, m); mesh.scale.set(1, t[1] / t[0], t[2] / t[0]); }
@@ -737,6 +970,7 @@ function objeto(o) {
   if (o.brilha) mesh.castShadow = false;
   return mesh;
 }
+let noiteAgora = false;
 const ROUPAS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#14b8a6', '#ec4899'];
 const PELES = ['#f1c7a3', '#e0a07a', '#c68642', '#8d5524', '#ffdbac'];
 const ESTILOS = ['curto', 'longo', 'topete', 'bone', 'espetado', 'coque', 'rabo'];
@@ -750,7 +984,7 @@ function build(i) {
   g.background = new T.CanvasTexture(bg); g.background.colorSpace = T.SRGBColorSpace;
   const clima = s.clima || null;
   g.fog = new T.Fog(P.nevoa, clima === 'neblina' ? 6 : 28, clima === 'neblina' ? 30 : 120);
-  const set = new T.Group();
+  const set = new T.Group(), dur = Math.max(.2, (s.t1 ?? 3) - (s.t0 ?? 0)); ANIM = []; noiteAgora = noite;
   const make = CENARIOS[s.cenario || 'cidade'];
   if (!make) throw new Error(`cena ${i + 1}: cenario "${s.cenario}" não existe`);
   const lim = make(set, P, r, noite, !!s.apagado, hora); g.add(set);
@@ -764,16 +998,31 @@ function build(i) {
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); sun.shadow.bias = -.0006;
   g.add(sun);
   for (const L of s.luzes || []) { const p = new T.PointLight(L.cor || '#ffd27a', (L.forca || 1) * 25, L.alcance || 14, 1.6); p.position.set(...L.pos); g.add(p); }
-  for (const o of s.objetos || []) g.add(objeto(o));
+  const ids = {}; for (const o of s.objetos || []) { const m = objeto(o); g.add(m); if (o.id) ids[o.id] = m; }
 
   const atores = [], lista = [...(s.atores || [])];
-  if (s.multidao) {
-    const m = s.multidao, rr = rng(77);
+  for (const [im, m] of [].concat(s.multidao || []).entries()) {     // uma multidão ou uma lista delas
+    const rr = rng(77 + im * 13);
+    const acao = m.acao || 'parado', anda = LOCO.has(acao), larg = m.largura || 5.5, postos = [];
+    const vel = { andar: 2.2, andar_costas: 1.4, correr: 6, fugir: 5.4 }[acao] || 0, d = anda ? Math.min(Math.max(m.distancia ?? 0, vel * dur), dentro ? 6 : 40) : 0;
+    const livre = (x, z) => !(lim.obst || []).some(b => b.r ? Math.hypot(x - b.x, z - b.z) < b.r + .35 : Math.abs(x - b.x) < b.hx + .6 && Math.abs(z - b.z) < b.hz + .6);
     for (let j = 0; j < (m.n || 6); j++) {
-      const z = -3 - rr() * 22, x = (rr() * 2 - 1) * (m.largura || 5.5), dir = rr() < .5 ? 1 : -1, d = (m.distancia ?? 5) * dir;
-      const anda = ['andar', 'andar_costas', 'correr', 'fugir'].includes(m.acao);
-      lista.push({ _def: { pele: PELES[rr() * 5 | 0], camisa: ROUPAS[rr() * 8 | 0], cabelo: ESTILOS[rr() * 7 | 0] },
-        pos: [x, z], ate: anda ? [x, z + d] : undefined, acao: m.acao || 'parado', cara: m.cara || 'neutro', _fase: rr() * 3, olha: m.olha });
+      let x, z, dir;
+      if (m.x || m.z) {                         // bloco de torcida: fileiras dentro da área, sem um em cima do outro
+        const [x0, x1] = m.x || [-3, 3], [z0, z1] = m.z || [-8, 0], col = Math.max(1, Math.round((x1 - x0) / 1.25)), lin = Math.ceil((m.n || 6) / col);
+        const li = j / col | 0, co = j % col;
+        x = x0 + (co + .5 + (li % 2 ? .22 : -.22)) * (x1 - x0) / col + (rr() - .5) * .2; z = z1 - (li + .5) * (z1 - z0) / lin + (rr() - .5) * .3; dir = rr() < .5 ? 1 : -1;
+      } else for (let q = 0; q < 60; q++) {     // sorteia até achar um lugar sem gente, sem carro e sem fonte
+        dir = rr() < .5 ? 1 : -1; z = dentro ? -4 + rr() * 6 : anda ? 3 - d / 2 - rr() * 17 : lim.frente && q < 30 ? lerp(...lim.frente, rr()) : -3 - rr() * 22; x = (rr() * 2 - 1) * Math.min(larg, dentro ? 4.5 : 99);
+        if (anda && lim.faixas) { const fx = lim.faixas.filter(f => f[0] < larg && f[1] > -larg), f = fx[rr() < .6 ? 0 : rr() * fx.length | 0]; x = lerp(Math.max(f[0], -larg), Math.min(f[1], larg), rr()); }
+        if (typeof m.olha === 'number' && anda) dir = Math.cos(m.olha * PI / 180) * (acao === 'andar_costas' ? -1 : 1) >= 0 ? 1 : -1;
+        const perto = postos.some(p => Math.abs(p.x - x) < (anda ? 1.6 : 1.5) && (anda && p.dir !== dir || Math.abs(p.z - z) < 1.8));
+        if (!perto && (anda || livre(x, z))) break;
+      }
+      const cruza = anda && lim.cruza && acao !== 'fugir' && j % 3 < 2; if (cruza) { dir = j % 2 ? 1 : -1; x = ((j * .38 + .3) % 1 - .5) * (d + 1); z = lerp(...lim.cruza, ((j * .62) % 1)); }
+      postos.push({ x, z, dir });
+      lista.push({ _def: { pele: PELES[rr() * 5 | 0], camisa: ROUPAS[rr() * 8 | 0], cabelo: ESTILOS[rr() * 7 | 0], ...(m.uniforme || {}) }, _multi: true,
+        pos: cruza ? [x - d / 2 * dir, z] : [x, z - d / 2 * dir], ate: !anda ? undefined : cruza ? [x + d / 2 * dir, z] : [x, z + d / 2 * dir], acao, cara: m.cara || 'neutro', _fase: rr() * 3, olha: m.olha });
     }
   }
   for (const a of lista) {
@@ -782,30 +1031,78 @@ function build(i) {
     const acao = a.acao || 'parado';
     if (!ACOES[acao]) throw new Error(`cena ${i + 1}: acao "${acao}" não existe`);
     const rig = makeAtor(def, a.cara);
-    g.add(rig.root); atores.push({ a, rig, acao });
+    if (a.segura && rig.eR) { const o = typeof a.segura === 'string' ? { forma: a.segura } : a.segura, m = objeto({ ...o, pos: [0, 0, 0], escala: o.escala || .45 }), alca = new T.Group(); alca.position.set(0, -.52, .1); alca.rotation.x = PI / 2; alca.add(m); rig.eR.add(alca); }
+    g.add(rig.root); atores.push(prepara({ a, rig, acao }, lim, dur, atores));
   }
+  afasta(atores, lim);
   camera.fov = 48; camera.updateProjectionMatrix();
-  return { g, s, atores, lim, set, dentro, clima };
+  return { g, s, atores, lim, set, dentro, clima, ids, anims: ANIM };
 }
 
+const MAO_OCUPADA = new Set(['acenar', 'apontar', 'fugir', 'gritar', 'comemorar', 'chorar', 'deitar', 'dormir', 'levado', 'cair', 'encolhido']);
+const VOLTA = .75;                                 // raio da volta de quem "corre" sem ter pra onde ir
+function prepara(o, lim, dur, outros) {
+  const { a, rig, acao } = o; o.p0 = [...(a.pos || [0, 0])]; o.p1 = [...(a.ate || o.p0)]; o.alt0 = a.altura || 0; o.alt1 = a.altura_ate ?? o.alt0;
+  if (['deitar', 'dormir'].includes(acao) && lim.cama && a.altura == null && !a.no_chao && rig.kind === 'pessoa') {   // no quarto, quem deita vai pra cama
+    const n = outros.filter(q => q.naCama).length, c = lim.cama; o.naCama = true; rig.lL.visible = rig.lR.visible = false;   // pernas debaixo da coberta
+    o.p0 = [c.x - n * 1.4, c.z + 1.45 * rig.esc]; o.p1 = [...o.p0]; o.alt0 = o.alt1 = c.y; if (!n) c.ocupar(); }
+  let dist = Math.hypot(o.p1[0] - o.p0[0], o.p1[1] - o.p0[1]);
+  if (LOCO.has(acao) && dist < .6 && rig.perna) { o.volta = true; o.p1 = [...o.p0]; dist = (acao === 'andar' || acao === 'andar_costas' ? 1.5 : 4.2) * dur; }
+  o.dist = dist; const v = dist / dur; o.anda = !!rig.perna && dist > .25 && (LOCO.has(acao) || !SEM_PASSO.has(acao)) && !(o.alt0 || o.alt1);
+  if (o.anda) {                                   // tamanho do passo a partir da velocidade: devagar = passo curto, rápido = passada de corrida
+    const run = acao === 'correr' || acao === 'fugir' || v > 3.4 * rig.esc, L = rig.perna, alc = run ? 1.35 : 1, cad = run ? 1.35 : .62;
+    o.ciclo = clamp(v / cad, .3 * L, 4 * L * Math.sin(run ? .92 : .58) * alc); rig.passo = { run, A: Math.asin(clamp(o.ciclo / (4 * L * alc), .05, .95)), ph: 0 }; }
+  else if (LOCO.has(acao) && rig.perna) rig.passo = { run: false, A: .05, ph: 0 };
+  o.desvios = a.livre || o.alt0 || o.alt1 ? [] : (lim.obst || []).filter(b => b.duro);
+  return o; }
+function fora(x, z, b) {                           // empurra um ponto pra fora da fonte, do carro...
+  if (b.r) { const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz); if (d >= b.r) return [x, z]; return d < .01 ? [b.x, b.z + b.r] : [b.x + dx / d * b.r, b.z + dz / d * b.r]; }
+  const ax = b.hx + .55 - Math.abs(x - b.x), az = b.hz + .4 - Math.abs(z - b.z); if (ax <= 0 || az <= 0) return [x, z];
+  return ax < az ? [x + Math.sign(x - b.x || 1) * ax, z] : [x, z + Math.sign(z - b.z || 1) * az]; }
+function afasta(atores, lim) {                     // figurante parado não fica dentro de nada nem de ninguém
+  const ps = atores.filter(o => o.a._multi && !o.anda && !o.volta), todos = atores.filter(o => !o.anda && !o.naCama);
+  for (let n = 0; n < 14; n++) for (const o of ps) {
+    for (const q of todos) { if (q === o) continue; const dx = o.p0[0] - q.p0[0], dz = o.p0[1] - q.p0[1], d = Math.hypot(dx, dz); if (d < 1.2) { const f = (1.2 - d) * .55, u = d || 1; o.p0[0] += (d ? dx / u : 1) * f; o.p0[1] += dz / u * f; } }
+    for (const b of lim.obst || []) o.p0 = fora(o.p0[0], o.p0[1], b);
+    o.p1 = [...o.p0]; } }
+function lugar(o, k) {                             // posição no chão em k, contornando a fonte
+  if (o.volta) { const s = o.dist * k / VOLTA; return [o.p0[0] + Math.sin(s) * VOLTA, o.p0[1] + (Math.cos(s) - 1) * VOLTA]; }
+  let x = lerp(o.p0[0], o.p1[0], k), z = lerp(o.p0[1], o.p1[1], k);
+  for (const b of o.desvios) {
+    if (!o.anda) { [x, z] = fora(x, z, b); continue; }
+    const ux = (o.p1[0] - o.p0[0]) / o.dist, uz = (o.p1[1] - o.p0[1]) / o.dist, s0 = (o.p0[0] - b.x) * ux + (o.p0[1] - b.z) * uz, l = (o.p0[0] - b.x) * -uz + (o.p0[1] - b.z) * ux, R = b.r;
+    if (Math.abs(l) >= R || s0 > R || s0 + o.dist < -R) continue;
+    const s = s0 + o.dist * k; if (Math.abs(s) >= 2 * R) continue;
+    const c = Math.cos(s / (2 * R) * PI / 2), l2 = Math.max(Math.abs(l), R * 1.05 * c * c) * (l < 0 ? -1 : 1); x += -uz * (l2 - l); z += ux * (l2 - l); }
+  return [x, z]; }
+
 function poseAtor(L, o, t, k) {
-  const { a, rig, acao } = o, p0 = a.pos || [0, 0], p1 = a.ate || p0;
-  const km = acao === 'atacar' ? smooth(k) : k;
-  const x = lerp(p0[0], p1[0], km), z = lerp(p0[1], p1[1], km);
-  rig.root.position.set(x, lerp(a.altura || 0, a.altura_ate ?? a.altura ?? 0, smooth(k)), z);
-  let ang = 0;
-  if (typeof a.olha === 'number') ang = a.olha * PI / 180;
-  else if (typeof a.olha === 'string') { const b = L.atores.find(q => q.a.quem === a.olha);
-    if (b) { const q0 = b.a.pos || [0, 0], q1 = b.a.ate || q0; ang = Math.atan2(lerp(q0[0], q1[0], k) - x, lerp(q0[1], q1[1], k) - z); } }
-  else if (a.ate && (p1[0] !== p0[0] || p1[1] !== p0[1])) { ang = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]); if (acao === 'andar_costas') ang += PI; }
-  rig.root.rotation.y = ang; o.ang = ang;
-  rig.body.position.set(0, 0, 0); rig.body.rotation.set(0, 0, 0);
-  rig.up.rotation.x = rig.base; rig.head.rotation.set(0, 0, 0);
-  if (rig.kind === 'pessoa') { rig.aL.rotation.z = 0; rig.aR.rotation.z = 0; }
-  if (rig.kind === 'criatura' && !['andar', 'correr', 'atacar', 'andar_costas'].includes(acao)) setLimbs(rig, 0, 0, 0, 0);
+  const { a, rig, acao } = o, km = acao === 'atacar' ? smooth(k) : k;
+  const [x, z] = lugar(o, km); o.dx = o.volta ? 0 : x - lerp(o.p0[0], o.p1[0], km); o.dz = o.volta ? 0 : z - lerp(o.p0[1], o.p1[1], km);
+  rig.root.position.set(x, lerp(o.alt0, o.alt1, smooth(k)), z);
+  const loco = LOCO.has(acao), b = typeof a.olha === 'string' ? L.atores.find(q => q.a.quem === a.olha) : null;
+  let ang = 0, mira = null;
+  if (b) { const [bx, bz] = lugar(b, k); mira = Math.atan2(bx - x, bz - z); }
+  else if (typeof a.olha === 'number') mira = a.olha * PI / 180;
+  // quem anda ou corre olha pra onde vai; "olha" só vira a cabeça. Quem faz outra coisa enquanto se desloca obedece "olha".
+  const [ax, az] = lugar(o, Math.max(0, km - .004)), [cx, cz] = lugar(o, Math.min(1, km + .004)), move = Math.hypot(cx - ax, cz - az) > 1e-5;
+  const rumo = move ? Math.atan2(cx - ax, cz - az) + (acao === 'andar_costas' ? PI : 0) : null;
+  if (loco && rumo != null) ang = rumo; else if (mira != null) ang = mira; else if (rumo != null) ang = rumo;
+  rig.root.rotation.y = ang; o.ang = o.volta ? (mira ?? 0) : ang;
+  rig.body.position.set(0, 0, 0); rig.body.rotation.set(0, 0, 0); rig.up.scale.set(1, 1, 1);
+  rig.up.rotation.set(rig.base, 0, 0); rig.head.rotation.set(0, 0, 0);
+  for (const j of [rig.eL, rig.eR, rig.jL, rig.jR]) if (j) j.rotation.set(0, 0, 0);
+  if (rig.kind === 'pessoa') { rig.aL.rotation.z = 0; rig.aR.rotation.z = 0; rig.eL.rotation.x = rig.eR.rotation.x = -.08; }
+  if (rig.kind === 'criatura') setLimbs(rig, 0, 0, 0, 0);
   const tt = t + (a._fase || 0);
+  if (rig.passo) rig.passo.ph = (o.anda || o.volta ? o.dist * km / (o.ciclo || 1) * 2 * PI : t * 2) * (acao === 'andar_costas' ? -1 : 1) + (a._fase || 0) * 2;
   if (rig.kind === 'criatura' && ['parado', 'espreitar'].includes(acao)) { rig.head.rotation.z = Math.sin(tt * 1.3) * .2; rig.up.position.y = 1.25 + Math.sin(tt * 2) * .05; }
+  else if (loco && !rig.passo) ACOES.parado(rig, tt);      // fantasma desliza
   else ACOES[acao](rig, tt, k, a);
+  if (o.anda && !loco) passo(rig, false);
+  if (loco && b && rumo != null) rig.head.rotation.y += clamp(Math.atan2(Math.sin(mira - ang), Math.cos(mira - ang)), -1, 1);
+  if (a.segura && rig.eR && !MAO_OCUPADA.has(acao)) { rig.aR.rotation.set(-.4, 0, -.12); rig.eR.rotation.set(-1.15 + Math.sin(tt * 2) * .04, 0, 0); }   // braço dobrado, mostrando o que segura
+  if (rig.vida) rig.vida(rig, tt, acao, k);
   if (rig.kind === 'fantasma') rig.body.position.y += .5 + Math.sin(tt * 2) * .2;
   if (a.cara_depois && rig.face) rig.face.map = faceTex(k >= (a.troca_em ?? .5) ? a.cara_depois : (a.cara || 'neutro'));
 }
@@ -822,29 +1119,34 @@ const PLANOS = { // dist, altura da câmera e altura do ponto olhado (frações 
   costas:  { d: 2.2, y: 1.12, l: .72, fov: 52, lado: 180 },
   ombro:   { d: 1.45, y: 1.02, l: .76, fov: 48, lado: 158 },
   dupla:   { d: 2.15, y: .95, l: .6, fov: 48 },
+  pulso:   { d: .62, y: .12, l: 0, fov: 40 },    // close no relógio do braço esquerdo
 };
 function posCamera(L, t, k, dur) {
   const c = L.s.camera || {}, P = PLANOS[c.plano || 'medio'];
   if (!P) throw new Error(`plano de câmera "${c.plano}" não existe`);
-  let tx = 0, ty = 0, tz = 0, h = 2.75, ang = 0;
+  let tx = 0, ty = 0, tz = 0, h = 2.75, ang = 0, mirado = false;
+  const peca = typeof c.alvo === 'string' ? L.ids[c.alvo] : null;
   const alvo = L.atores.find(q => q.a.quem === c.alvo) || (c.alvo == null ? L.atores[0] : null);
+  if (typeof c.alvo === 'string' && !alvo && !peca) throw new Error(`câmera: alvo "${c.alvo}" não é ator nem objeto com "id" nesta cena`);
   let minD = 0;
   if (Array.isArray(c.alvo) && typeof c.alvo[0] === 'string') {   // ["a","b"]: enquadra todos
-    const qs = c.alvo.map(n => L.atores.find(q => q.a.quem === n));
-    if (qs.some(q => !q)) throw new Error(`câmera: alvo ${JSON.stringify(c.alvo)} cita alguém que não está nos atores da cena`);
+    const qs = c.alvo.map(n => L.atores.find(q => q.a.quem === n) || (L.ids[n] && { rig: { root: L.ids[n], h: 2 } }));
+    if (qs.some(q => !q)) throw new Error(`câmera: alvo ${JSON.stringify(c.alvo)} cita alguém que não está nos atores nem nos objetos (com "id") da cena`);
     const xs = qs.map(q => q.rig.root.position.x), zs = qs.map(q => q.rig.root.position.z);
     tx = (Math.min(...xs) + Math.max(...xs)) / 2; tz = (Math.min(...zs) + Math.max(...zs)) / 2;
     h = Math.max(...qs.map(q => q.rig.h));
     const larg = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
     minD = (larg / 2 + 1.15) / (Math.tan(P.fov * PI / 360) * W / H);
   }
-  else if (Array.isArray(c.alvo)) { [tx, ty, tz] = c.alvo; }
+  else if (peca) return camPeca(L, peca, c, t, k);
+  else if (Array.isArray(c.alvo)) { [tx, ty, tz] = c.alvo; mirado = ty > 0 && !['aberto', 'dupla'].includes(c.plano); }
   else if (alvo) {
-    const R = alvo.rig.root.position, a = alvo.a, p0 = a.pos || [0, 0], p1 = a.ate || p0;
-    tx = lerp(p0[0], p1[0], k); tz = lerp(p0[1], p1[1], k); ty = R.y; h = alvo.rig.h; ang = alvo.ang;
+    const R = alvo.rig.root.position;
+    tx = lerp(alvo.p0[0], alvo.p1[0], k) + alvo.dx; tz = lerp(alvo.p0[1], alvo.p1[1], k) + alvo.dz; ty = R.y; h = alvo.rig.h; ang = alvo.ang;
+    if (c.plano === 'pulso' && alvo.rig.eL) { alvo.rig.root.updateMatrixWorld(true); const v = alvo.rig.eL.localToWorld(V3(0, -.26, 0)); tx = v.x; ty = v.y; tz = v.z; mirado = true; }
     if (alvo.acao === 'flutuar') ty += 1;
     if (alvo.acao === 'sentar') h *= .84;
-    if (alvo.acao === 'deitar') h *= .5;
+    if (['deitar', 'dormir'].includes(alvo.acao)) h *= alvo.naCama ? .74 : .5;
   }
   const lado = ((c.lado ?? P.lado ?? 0) * PI / 180) + ang;
   let d = Math.max(P.d * h, minD) * (c.zoom ? 1 / c.zoom : 1), y = P.y * h, az = lado, fov = P.fov;
@@ -859,18 +1161,39 @@ function posCamera(L, t, k, dur) {
     case 'fixa': break;
     default: throw new Error(`mov de câmera "${c.mov}" não existe`);
   }
+  let recuo = 0;                                  // câmera num ponto com multidão: recua pra ninguém ficar colado na lente nem sem cabeça
+  if (Array.isArray(c.alvo) && typeof c.alvo[0] === 'number') for (const q of L.atores) {
+    if (!q.a._multi) continue; if (q.anda || q.volta) { if (L.lim.cruza && !q.p0.some((v, n) => n && v !== q.p1[n])) recuo = Math.max(recuo, 6.4 - tz); continue; }
+    const dx = q.p0[0] - tx, dz = q.p0[1] - tz, f = dx * Math.sin(az) + dz * Math.cos(az), l = Math.abs(dx * Math.cos(az) - dz * Math.sin(az));
+    if (l < 2.2) recuo = Math.max(recuo, f + 5.8); }
+  recuo *= lerp(1.04, .97, e); const longe = recuo > d; if (longe) d = recuo;
+  if (mirado) y -= P.l * h;                       // ponto com altura = objeto: mira nele, não acima dele
   let cx = tx + Math.sin(az) * d, cz = tz + Math.cos(az) * d, cy = ty + y;
   cx = clamp(cx, L.lim.x[0], L.lim.x[1]); cz = clamp(cz, L.lim.z[0], L.lim.z[1]);
   if (L.lim.teto) cy = Math.min(cy, L.lim.teto - .2);
-  let ly = ty + P.l * h + (c.olhar_y || 0);
+  let ly = (longe ? Math.max(ty, 1.45) : ty + (mirado ? -.07 * d : P.l * h)) + (c.olhar_y || 0);
   cx += Math.sin(t * 1.3) * .012 * d; cy += Math.cos(t * 1.7) * .01 * d;   // respiro de câmera na mão
   const fx = L.s.efeito === 'tremer' ? Math.exp(-t * 2.2) * .22 : 0;
   cx += Math.sin(t * 61) * fx; cy += Math.cos(t * 53) * fx;
   camera.position.set(cx, Math.max(.15, cy), cz);
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.lookAt(tx, ly, tz);
+  for (const q of L.atores) if (q.a._multi) q.rig.root.visible = Math.hypot(q.rig.root.position.x - cx, q.rig.root.position.z - cz) > 2.3;   // ninguém atravessa a lente
   L.set.children.forEach(m => { if (m.userData.frente) m.visible = false; });
 }
+
+/* objeto com "id": enquadra a peça inteira, um pouco acima da legenda */
+const CAM_PECA = { aberto: [2.7, .3], medio: [1.75, .42], perto: [1.2, .42], rosto: [.95, .3], baixo: [1.7, -.02], alto: [1.6, 1.1], dupla: [2.2, .35], pes: [1.2, .2], costas: [1.8, .4], ombro: [1.6, .4], pulso: [1, .3] };
+function camPeca(L, m, c, t, k) {
+  if (!m.userData.cx) { m.updateMatrixWorld(true); const b = new T.Box3(); m.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible) b.expandByObject(o); }); m.userData.cx = { c: b.getCenter(V3()), s: b.getSize(V3()) }; }
+  const { c: C, s: S } = m.userData.cx, [fd, el] = CAM_PECA[c.plano || 'medio'] || CAM_PECA.medio, fov = 44, tv = Math.tan(fov * PI / 360);
+  const meia = Math.max(S.x / 2 / (tv * W / H), S.y / 2 / tv * 1.25), e = smooth(k), mv = c.mov || 'aproxima';
+  let d = (meia * fd + Math.min(S.x, S.z) / 2) / (c.zoom || 1), az = (c.lado || 0) * PI / 180, e2 = el;
+  if (mv === 'aproxima') d *= lerp(1.12, .94, e); else if (mv === 'afasta') d *= lerp(.9, 1.2, e); else if (mv === 'orbita') az += lerp(-.5, .5, e); else if (mv === 'sobe') e2 += lerp(-.25, .2, e); else if (mv === 'desce') e2 += lerp(.4, 0, e); else if (mv === 'soco') d *= lerp(1.4, .92, smooth(t / .28)); else if (mv !== 'fixa') throw new Error(`mov de câmera "${mv}" não existe`);
+  const ch = Math.cos(e2) * d, fx = L.s.efeito === 'tremer' ? Math.exp(-t * 2.2) * .22 : 0;
+  const x = clamp(C.x + Math.sin(az) * ch, L.lim.x[0], L.lim.x[1]), z = clamp(C.z + Math.cos(az) * ch, L.lim.z[0], L.lim.z[1]); let y = Math.max(.2, C.y + Math.sin(e2) * d); if (L.lim.teto) y = Math.min(y, L.lim.teto - .2);
+  camera.position.set(x + Math.sin(t * 1.3) * .01 * d + Math.sin(t * 61) * fx, y + Math.cos(t * 1.7) * .008 * d, z); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  camera.lookAt(C.x, C.y - d * tv * .16 + (c.olhar_y || 0), C.z); L.set.children.forEach(q => { if (q.userData.frente) q.visible = false; }); }
 
 /* ---------- sobreposições 2D ---------- */
 function particulas(clima, t) {
@@ -909,6 +1232,7 @@ function renderAt(t, semLegenda) {
   }
   const s = SB.cenas[i], dur = s.t1 - s.t0, lt = clamp(t - s.t0, 0, dur), k = lt / dur;
   for (const o of live.atores) poseAtor(live, o, lt, k);
+  for (const f of live.anims) f(t, lt, k);
   posCamera(live, lt, k, dur);
   renderer.render(scene, camera);
   ctx.filter = s.efeito === 'pb' ? 'grayscale(1) contrast(1.15)' : 'none';

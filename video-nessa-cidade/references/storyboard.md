@@ -5,7 +5,7 @@ Um arquivo JSON descreve o vídeo inteiro. A narração é a concatenação dos 
 Um exemplo completo e testado: [../exemplos/boa-noite-lua.json](../exemplos/boa-noite-lua.json).
 
 ## Índice
-- Raiz · Personagens · Cena · Atores e ações · Câmera · Multidão, objetos, luzes
+- Raiz · Personagens · Cena · Atores e ações · Câmera · Multidão, objetos, luzes · Objetos prontos
 - Direção: que plano usar em que momento
 - Armadilhas
 - Quando falta alguma coisa no motor
@@ -59,7 +59,8 @@ O boneco tem o visual do Roblox (cabeça de bordas redondas, tronco e membros ar
 - `idade`: `crianca`, `idoso` (curvado, grisalho), ou omita pra adulto.
 - `cabelo`: `curto`, `bagunca` (mechas soltas, o cabelo do Roblox), `topete`, `longo`, `espetado`, `coque`, `rabo`, `bone` (com `cor_bone`), `careca`.
 - `jaqueta` (cor): colete/jaqueta por cima da camisa, que aparece só numa faixa no meio do peito. `estampa`: desenho no peito (`estrela`, `coracao`, `raio`, `caveira`, `bola`) na cor de `cor_estampa`. `sapato`: cor do tênis (padrão branco).
-- `acessorios`: `oculos`, `bigode`, `barba`, `chapeu` (`cor_chapeu`), `coroa`, `bengala`, `lanterna`, `mochila` (`cor_mochila`), `avental`.
+- `acessorios`: `oculos`, `bigode`, `barba`, `chapeu` (`cor_chapeu`), `coroa`, `bengala`, `lanterna`, `mochila` (`cor_mochila`), `avental`, `nuvem` (nuvem chovendo só em cima da pessoa, anda junto com ela) e `relogio` (no pulso esquerdo).
+- Campos do relógio de pulso: `relogio_texto` (`"00:07"`), ou `relogio_conta: [10, 4]` (segundos, corre de um valor ao outro durante a cena), ou `relogio_ponteiro: true`; `cor_relogio`, `cor_visor`. Mostre com `acao: ver_relogio` e depois um close com `plano: pulso`.
 
 Não-humanos:
 
@@ -69,7 +70,7 @@ Não-humanos:
 "alma":   {"tipo": "fantasma", "opacidade": 0.72}
 ```
 
-`monstro` é alto, magro, bípede, braços até o chão (~4,3 de altura em escala 1; uma pessoa tem 2,75). `criatura` é quadrúpede. `fantasma` flutua.
+`monstro` é alto, com chifres, costelas à mostra, garras e braços até o chão (~4,5 de altura em escala 1, fora os chifres; uma pessoa tem 2,75). Ele respira, pisca, mexe os dedos e abre a boca sozinho, e anda de verdade quando tem `ate` (inclusive em `espreitar`). `cor` tinge a pele, `cor_osso` os ossos. `criatura` é quadrúpede. `fantasma` flutua.
 
 ## Cena
 
@@ -108,7 +109,11 @@ Não-humanos:
 ```
 
 - `pos` é `[x, z]` no chão: x cresce pra direita, z cresce em direção à câmera padrão. O centro do cenário é `[0, 0]`.
-- `ate` faz o ator ir de `pos` até ali ao longo da cena. Sem `olha`, ele encara pra onde vai (e com `andar_costas`, o contrário).
+- `ate` faz o ator ir de `pos` até ali ao longo da cena. Os passos acompanham a distância: perto = passinhos, longe = passada larga. Quem usa `andar`, `correr` ou `fugir` sempre encara pra onde vai; aí o `olha` só vira a cabeça (com `andar_costas`, ele vai de costas).
+- Distância boa: `andar` uns 2 m por segundo de cena, `correr` uns 5 a 6. Sem `ate`, quem corre fica dando voltinha num círculo pequeno.
+- Fonte, carros e bancos são sólidos: o motor desvia. `"livre": true` desliga isso (ex.: alguém em pé dentro da fonte de propósito).
+- `segura`: objeto pronto na mão direita, `"segura": "carta"` ou `{"forma": "papel", "texto": "meu|desejo"}`.
+- No `quarto`, `deitar` e `dormir` colocam a pessoa na cama, coberta (não precisa de `pos`; até 2 pessoas). `"no_chao": true` deixa no chão.
 - `olha`: ângulo em graus (`0` = de frente pro +z, `180` = de costas) ou o `id` de outro ator da cena.
 - `cara_depois` + `troca_em` (0 a 1) muda a expressão no meio do plano. Ótimo pra ficha caindo.
 - `altura` / `altura_ate`: levanta o ator do chão.
@@ -117,7 +122,7 @@ Não-humanos:
 
 | | |
 |---|---|
-| quieto | `parado`, `sentar`, `deitar`, `cabisbaixo`, `olhar_volta`, `olhar_cima` |
+| quieto | `parado`, `sentar`, `deitar`, `dormir`, `ver_relogio`, `cabisbaixo`, `olhar_volta`, `olhar_cima` |
 | locomoção (use com `ate`) | `andar`, `andar_costas`, `correr`, `fugir` (braços pra cima) |
 | fala e emoção | `falar`, `sussurrar`, `gritar`, `rir`, `chorar`, `tremer`, `encolhido`, `acenar`, `apontar`, `pular`, `comemorar` |
 | sobrenatural | `flutuar`, `cair`, `levado` (arrancado pra cima, pra fora do quadro), `surgir` (emerge do chão), `atacar` (avança pra frente), `espreitar` |
@@ -130,7 +135,7 @@ Não-humanos:
 {"plano": "perto", "alvo": "beto", "mov": "aproxima", "lado": 25, "zoom": 1, "olhar_y": 0}
 ```
 
-- `alvo`: id de um ator (a câmera se posiciona em relação a pra onde ele está olhando, então `perto` mostra o rosto), uma lista de ids `["beto", "vo"]` (enquadra todos; use com `dupla`), ou um ponto `[x, y, z]`.
+- `alvo`: id de um ator (a câmera se posiciona em relação a pra onde ele está olhando, então `perto` mostra o rosto), uma lista de ids `["beto", "vo"]` (enquadra todos; use com `dupla`), o `id` de um objeto da cena (enquadra a peça inteira, do tamanho que ela tiver), ou um ponto `[x, y, z]`. Pra mostrar um objeto, prefira sempre o `id`.
 - `lado`: gira a câmera em volta do alvo, em graus. 0 de frente, 90 de lado, 180 por trás.
 - `zoom`: >1 aproxima, <1 afasta. `olhar_y`: sobe (ou desce) o ponto pra onde a câmera olha.
 
@@ -145,7 +150,8 @@ Não-humanos:
 | `pes` | só as pernas |
 | `costas` | por trás, vendo o que ele vê |
 | `ombro` | quase por trás, de lado |
-| `dupla` | duas ou mais pessoas no quadro (com `alvo` em lista) |
+| `dupla` | duas ou mais pessoas no quadro (com `alvo` em lista; aceita misturar ator e `id` de objeto) |
+| `pulso` | close no relógio do braço esquerdo |
 
 `mov`: `aproxima` (padrão), `afasta`, `orbita`, `sobe`, `desce`, `soco` (zoom seco no primeiro quarto de segundo), `fixa`.
 
@@ -154,12 +160,41 @@ Não-humanos:
 ```json
 "multidao": {"n": 9, "acao": "andar_costas", "cara": "medo", "distancia": 5, "largura": 5.5, "olha": 0}
 ```
-Figurantes com aparência sorteada, espalhados de z=-3 a z=-25, x entre ±`largura`. Em `rua_casas` use `largura` 3.
+Figurantes com aparência sorteada, espalhados de z=-3 a z=-25, x entre ±`largura`. Em `rua_casas` use `largura` 3. Quem anda ou corre percorre uma distância proporcional ao tempo da cena (`distancia` é o mínimo) e encara pra onde vai; `olha: 0` faz o povo vir na direção da câmera (na `praca`, parte atravessa de lado, na frente da fonte). Ninguém nasce dentro da fonte, de carro ou de outra pessoa.
+
+**Torcida / lados rivais:** `multidao` aceita uma lista. `uniforme` veste todo mundo igual (qualquer campo de personagem) e `x`/`z` prendem o grupo numa área, em fileiras:
+```json
+"multidao": [{"n": 9, "acao": "comemorar", "cara": "bravo", "olha": 0, "x": [-4, -0.6], "z": [-7, 0],
+              "uniforme": {"camisa": "#dc2626", "listras": "#111111", "calca": "#ffffff"}}]
+```
+`estampa` também aceita número de camisa (`"10"`).
 
 ```json
 "objetos": [{"forma": "esfera", "pos": [-1, 13, -34], "tam": [8, 8, 8], "cor": "#fff6c8", "brilha": true}]
 ```
-`forma`: `caixa`, `esfera`, `cilindro`, `cone`. `pos` é `[x, y da base, z]`, `tam` é `[largura, altura, profundidade]`. Aceita `gira` (graus) e `opacidade`. É com isso que se monta o objeto da premissa: uma lua, uma porta, um bolo, um balão.
+`forma`: `caixa`, `esfera`, `cilindro`, `cone`, `placa` (`texto`, `cor` do fundo, `cor_texto`, `tam` [largura, altura]) e `bandeira` (`cores` em listras, `texto`, `mastro` = altura, `inclina` graus). `pos` é `[x, y da base, z]`, `tam` é `[largura, altura, profundidade]`. Aceita `gira` (graus) e `opacidade`. É com isso que se monta o que não existe pronto: uma lua, um balão. **Antes de improvisar, olhe a lista abaixo.**
+
+### Objetos prontos
+
+Detalhados e, quando faz sentido, animados. Todos aceitam `pos` (a base), `id`, `escala`, `gira`, `inclina`, e quase todos `cor`.
+
+```json
+"objetos": [{"forma": "mesa", "pos": [0, 0, 0.2]},
+            {"forma": "pizza", "id": "pizza", "pos": [0, 1.5, 0.2], "fatias": 1}],
+"camera": {"plano": "perto", "alvo": "pizza"}
+```
+
+| `forma` | O que é e o que aceita |
+|---|---|
+| `fogueira` | fogo vivo com pedras, lenha, brasa, faísca, fumaça e luz própria (`luz: false` tira). Não ponha outra luz forte em cima, estoura. |
+| `fonte` | a fonte da `praca`, com água em movimento. A `praca` já tem uma em `[0, -8]`. |
+| `relogio` | ponteiros: `hora` `"11:58"`, `rapidez` (minutos por segundo). Digital: `texto` ou `conta: [de, até]` em segundos. `pulso: true` põe pulseira. `tam: [2]` = diâmetro, `cor_aro`, `cor_fundo`. |
+| `pizza` | `fatias` de 0 a 8 (`0` = caixa vazia, pra "sumiu"), `mordida: true` (com 1 fatia), `caixa: false`. Com gente atrás da mesa use `caixa: false`, a tampa tapa os rostos. |
+| `mesa` | toalha xadrez, `tam: [3.4, 1.5, 2.2]`; o tampo fica na altura `tam[1]` |
+| `cadeira`, `cama`, `porta` (`tranca: true`), `espelho` | móveis avulsos |
+| `nuvem` | `chuva: true` com `queda` = altura até o chão; `tam: [largura]`. Pra seguir alguém, use o acessório `nuvem`. |
+| `carta`, `papel`, `livro`, `celular` | aceitam `texto`; em `papel` e `celular`, uma barra vertical quebra a linha |
+| `bolo` (`velas`, `apagadas`), `vela` (`apagadas`), `presente` (`cor_laco`) | festa |
 
 ```json
 "luzes": [{"pos": [0, 3, 3], "cor": "#cfe0ff", "forca": 0.8, "alcance": 14}]
@@ -182,6 +217,7 @@ Luz pontual. À noite, um personagem importante quase sempre precisa de uma, na 
 
 ## Armadilhas
 
+- **O que a fala cita tem que estar na tela.** "Ninguém come a última fatia" pede a fatia em close com `alvo` no `id` dela, não só gente falando.
 - **Plano parado por mais de 4 s mata a retenção.** O original corta a cada ~2 s. Divida o `fala` em mais cenas; pode cortar no meio da frase.
 - Não repita o mesmo `plano` + `alvo` em duas cenas seguidas, parece engasgo. Mude o plano.
 - Duas pessoas em `medio` não cabem num quadro 9:16. Use `dupla` com os dois ids no `alvo`.
@@ -198,6 +234,7 @@ Primeiro tente compor com o que existe (`objetos`, `escala`, `cor`, `altura`, `c
 - ação nova: uma entrada em `ACOES` (função de tempo que gira braços, pernas, cabeça);
 - cenário novo: uma entrada em `CENARIOS` (monta o grupo e devolve os limites da câmera);
 - rosto novo: um `case` em `faceTex`;
-- acessório novo: um `if` em `makePessoa`.
+- acessório novo: um `if` em `makePessoa`;
+- objeto novo: uma entrada em `PROPS`. Se ele se mexe, registre `ANIM.push((t, lt, k) => ...)`.
 
 Tudo deve ser função do tempo da cena, sem estado acumulado entre quadros, porque a prévia pula direto pra quadros avulsos.
