@@ -1,0 +1,150 @@
+{
+  "titulo": "a carta que nunca teve resposta",
+  "emocao": "ternura",
+  "estrutura": "D",
+  "voz": "pt-BR-AntonioNeural",
+  "velocidade": "+17%",
+  "musica": "emocional",
+  "cauda": 1.6,
+  "personagens": {
+    "menino": {"idade": "crianca", "pele": "#e0a07a", "camisa": "#eab308", "calca": "#7c4a21", "cabelo": "curto", "cor_cabelo": "#2b1d14", "manga_longa": true},
+    "jovem": {"pele": "#e0a07a", "camisa": "#eab308", "jaqueta": "#1f4d3a", "calca": "#1f2937", "sapato": "#111111", "cabelo": "curto", "cor_cabelo": "#2b1d14", "manga_longa": true},
+    "anselmo": {"idade": "idoso", "pele": "#e0a07a", "camisa": "#eab308", "jaqueta": "#1f4d3a", "calca": "#1f2937", "sapato": "#111111", "cabelo": "curto", "cor_cabelo": "#e5e7eb", "manga_longa": true, "acessorios": ["oculos", "bigode"]},
+    "lia": {"idade": "crianca", "escala": 0.95, "pele": "#e0a07a", "camisa": "#ef4444", "calca": "#1e3a8a", "cabelo": "longo", "cor_cabelo": "#2b1d14", "manga_longa": true, "acessorios": ["cachecol"], "cor_cachecol": "#ffffff"},
+    "moca": {"pele": "#8d5524", "camisa": "#0ea5e9", "calca": "#374151", "cabelo": "coque", "cor_cabelo": "#1b1410", "manga_longa": true, "acessorios": ["cachecol"]},
+    "guri": {"idade": "crianca", "pele": "#f1c7a3", "camisa": "#22c55e", "calca": "#1f2937", "cabelo": "bagunca", "cor_cabelo": "#c0612b", "manga_longa": true, "acessorios": ["gorro"]},
+    "noel": {"tipo": "noel"}
+  },
+  "cenas": [
+    {
+      "fala": "Nessa cidade, nenhuma carta pro Papai Noel se perde.",
+      "cenario": "correio", "hora": "dia", "texto_cenario": "GURI",
+      "atores": [
+        {"quem": "moca", "pos": [-1.2, -2.2], "olha": 30, "acao": "parado", "cara": "feliz", "segura": "carta"},
+        {"quem": "guri", "pos": [0.9, -1.6], "olha": -20, "acao": "parado", "cara": "feliz", "segura": "carta"}
+      ],
+      "camera": {"plano": "aberto", "alvo": [0, 0, -2], "mov": "aproxima", "olhar_y": 0.4},
+      "sfx": ["sino"]
+    },
+    {
+      "fala": "Toda carta tem resposta, nem que demore.",
+      "cenario": "oficina", "hora": "noite",
+      "atores": [{"quem": "noel", "pos": [0, -1.6], "olha": 0, "acao": "parado", "cara": "feliz", "segura": {"forma": "carta", "escala": 0.6}}],
+      "camera": {"plano": "medio", "alvo": "noel", "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "Só a do Anselmo nunca teve.",
+      "cenario": "correio", "hora": "noite", "texto_cenario": "LIA",
+      "atores": [{"quem": "anselmo", "pos": [0.2, -2.4], "olha": 0, "acao": "parado", "cara": "triste"}],
+      "luzes": [{"pos": [0.5, 3.4, 1], "cor": "#ffd9a0", "forca": 0.7}],
+      "camera": {"plano": "medio", "alvo": "anselmo", "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "Ele escreveu com sete anos, esperou o Natal inteiro,",
+      "cenario": "casa_vo", "hora": "noite", "efeito": "pb",
+      "atores": [{"quem": "menino", "pos": [0.2, -1.2], "olha": 10, "acao": "parado", "cara": "feliz", "segura": {"forma": "carta", "escala": 0.6}}],
+      "camera": {"plano": "medio", "alvo": "menino", "mov": "aproxima", "zoom": 0.8, "olhar_y": -0.3}
+    },
+    {
+      "fala": "e nada.",
+      "cenario": "casa_vo", "hora": "amanhecer", "efeito": "pb",
+      "atores": [{"quem": "menino", "pos": [0.2, -1.2], "olha": 10, "acao": "cabisbaixo", "cara": "triste"}],
+      "camera": {"plano": "aberto", "alvo": "menino", "mov": "afasta", "olhar_y": -0.2}
+    },
+    {
+      "fala": "Aí ele cresceu, e foi trabalhar no correio,",
+      "cenario": "correio", "hora": "dia",
+      "atores": [{"quem": "jovem", "pos": [0, -1.8], "olha": 0, "acao": "acenar", "cara": "feliz"}],
+      "camera": {"plano": "baixo", "alvo": "jovem", "mov": "soco"}
+    },
+    {
+      "fala": "só pra achar essa carta.",
+      "cenario": "correio", "hora": "dia",
+      "atores": [{"quem": "jovem", "pos": [0.3, -5.35], "olha": 180, "acao": "olhar_volta"}],
+      "camera": {"plano": "costas", "alvo": "jovem", "mov": "aproxima", "olhar_y": 0.5}
+    },
+    {
+      "fala": "Procurou a vida toda, gaveta por gaveta.",
+      "cenario": "correio", "hora": "noite", "texto_cenario": "LIA",
+      "atores": [{"quem": "anselmo", "pos": [0.3, -5.35], "olha": 180, "acao": "olhar_volta"}],
+      "camera": {"plano": "costas", "alvo": "anselmo", "mov": "aproxima", "olhar_y": 0.5}
+    },
+    {
+      "fala": "E toda tarde, a neta dele aparecia no balcão:",
+      "cenario": "correio", "hora": "tarde", "texto_cenario": "LIA",
+      "atores": [
+        {"quem": "anselmo", "pos": [-0.7, -5.35], "olha": 180, "acao": "parado"},
+        {"quem": "lia", "pos": [0.8, -3.0], "olha": 200, "acao": "acenar"}
+      ],
+      "camera": {"plano": "aberto", "alvo": [0, 0.3, -4], "mov": "aproxima", "zoom": 1.25}
+    },
+    {
+      "fala": "vô, vamos brincar?",
+      "cenario": "correio", "hora": "tarde", "texto_cenario": "LIA",
+      "atores": [{"quem": "lia", "pos": [0.8, -2.2], "olha": 0, "acao": "parado", "cara": "feliz", "segura": {"forma": "bola", "escala": 0.55}}],
+      "camera": {"plano": "perto", "alvo": "lia", "mov": "aproxima", "zoom": 0.8, "olhar_y": -0.3}
+    },
+    {
+      "fala": "Agora não, Lia, o vô tá procurando.",
+      "cenario": "correio", "hora": "tarde", "texto_cenario": "LIA",
+      "atores": [
+        {"quem": "anselmo", "pos": [-0.9, -1.8], "olha": -30, "acao": "parado", "cara": "neutro", "segura": {"forma": "carta", "escala": 0.55}},
+        {"quem": "lia", "pos": [0.9, -1.6], "olha": 10, "acao": "cabisbaixo", "cara": "triste"}
+      ],
+      "camera": {"plano": "dupla", "alvo": ["anselmo", "lia"], "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "No último dia de trabalho, ele abriu o saco mais velho,",
+      "cenario": "correio", "hora": "noite", "texto_cenario": "LIA",
+      "atores": [{"quem": "anselmo", "pos": [-0.9, -2.0], "olha": 60, "acao": "parado", "cara": "desconfiado"}],
+      "objetos": [{"forma": "saco", "id": "saco", "pos": [1.2, 0, -1.6], "cor": "#8a6a45", "cheio": false, "escala": 0.8}, {"forma": "monte_cartas", "pos": [1.2, 1.78, -1.6], "tam": [0.5]}],
+      "luzes": [{"pos": [0, 3.5, 1.5], "cor": "#ffd9a0", "forca": 0.7}],
+      "camera": {"plano": "dupla", "alvo": ["anselmo", "saco"], "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "e lá no fundo, tinha um envelope amarelado:",
+      "cenario": "correio", "hora": "noite", "texto_cenario": "LIA",
+      "objetos": [{"forma": "carta", "id": "env", "pos": [-0.45, 1.62, -3.86], "gira": 8, "cor": "#d9b36a", "texto": "A"}],
+      "luzes": [{"pos": [0, 3.4, -1.6], "cor": "#ffd9a0", "forca": 0.4}],
+      "camera": {"plano": "medio", "alvo": "env", "mov": "aproxima"},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "Papai Noel, eu queria alguém pra brincar comigo.",
+      "cenario": "pista_patinacao", "hora": "dia", "efeito": "pb",
+      "atores": [{"quem": "menino", "pos": [0, 0], "olha": 0, "acao": "parado", "cara": "triste"}],
+      "camera": {"plano": "aberto", "alvo": "menino", "mov": "afasta", "olhar_y": -0.2}
+    },
+    {
+      "fala": "Embaixo, um carimbo: entregue,",
+      "cenario": "correio", "hora": "noite", "texto_cenario": "LIA",
+      "objetos": [{"forma": "papel", "id": "pap", "pos": [-0.45, 1.62, -3.86], "escala": 1.15, "texto": "ENTREGUE|LIA, 12/03"}],
+      "luzes": [{"pos": [0, 3.4, -1.6], "cor": "#ffd9a0", "forca": 0.4}],
+      "camera": {"plano": "medio", "alvo": "pap", "mov": "soco"},
+      "sfx": ["boom"]
+    },
+    {
+      "fala": "no dia em que a Lia nasceu.",
+      "cenario": "correio", "hora": "noite", "texto_cenario": "LIA",
+      "atores": [{"quem": "anselmo", "pos": [0, -1.8], "olha": 0, "acao": "parado", "cara": "choque", "cara_depois": "chorando", "troca_em": 0.5}],
+      "luzes": [{"pos": [0.4, 3.2, 1.5], "cor": "#ffd9a0", "forca": 0.8}],
+      "camera": {"plano": "perto", "alvo": "anselmo", "mov": "aproxima", "zoom": 0.85, "olhar_y": -0.35}
+    },
+    {
+      "fala": "Vô, vamos brincar?",
+      "cenario": "pista_patinacao", "hora": "dia",
+      "atores": [{"quem": "lia", "pos": [0, 0], "olha": 0, "acao": "acenar", "cara": "feliz"}],
+      "camera": {"plano": "medio", "alvo": "lia", "mov": "aproxima", "zoom": 0.9, "olhar_y": -0.3}
+    },
+    {
+      "fala": "Vamos, Lia... eu te esperei sessenta anos.",
+      "cenario": "pista_patinacao", "hora": "dia",
+      "atores": [
+        {"quem": "anselmo", "pos": [-0.85, 0], "olha": 25, "acao": "parado", "cara": "chorando", "cara_depois": "feliz", "troca_em": 0.45},
+        {"quem": "lia", "pos": [0.85, 0], "olha": -25, "acao": "comemorar", "cara": "rindo"}
+      ],
+      "camera": {"plano": "dupla", "alvo": ["anselmo", "lia"], "mov": "aproxima", "olhar_y": -0.3},
+      "sfx": ["sino"]
+    }
+  ]
+}

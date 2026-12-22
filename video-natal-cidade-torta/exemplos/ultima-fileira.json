@@ -1,0 +1,173 @@
+{
+  "titulo": "nessa cidade ninguém olha pra última fileira",
+  "emocao": "medo",
+  "estrutura": "B",
+  "voz": "pt-BR-AntonioNeural",
+  "velocidade": "+19%",
+  "musica": "terror",
+  "cauda": 1.3,
+  "variante": {"cinema": 0},
+  "personagens": {
+    "yasmin": {"idade": "crianca", "escala": 1.1, "pele": "#e8b08a", "camisa": "#facc15", "calca": "#1e3a8a", "cabelo": "longo", "cor_cabelo": "#5b2c14", "manga_longa": true},
+    "pai": {"pele": "#e8b08a", "camisa": "#1f3a5f", "calca": "#1f2937", "sapato": "#111111", "cabelo": "curto", "cor_cabelo": "#cfcfcf", "manga_longa": true, "acessorios": ["gorro"], "cor_gorro": "#8f1d22"},
+    "coisa": {"tipo": "noel", "sombrio": true, "olhos": "#ffcf4a"},
+    "noel": {"tipo": "noel"},
+    "caua": {"idade": "crianca", "pele": "#f1c7a3", "camisa": "#ef4444", "calca": "#1f2937", "cabelo": "espetado", "cor_cabelo": "#7c2d12"},
+    "p1": {"pele": "#c68642", "camisa": "#14b8a6", "calca": "#374151", "cabelo": "longo", "cor_cabelo": "#3b2416", "manga_longa": true},
+    "p2": {"idade": "idoso", "pele": "#f1c7a3", "camisa": "#a855f7", "calca": "#4b5563", "cabelo": "careca", "manga_longa": true},
+    "p3": {"idade": "crianca", "pele": "#e0a07a", "camisa": "#22c55e", "calca": "#14532d", "cabelo": "bagunca", "cor_cabelo": "#c0612b"}
+  },
+  "cenas": [
+    {
+      "fala": "Nessa cidade, ninguém olha pra última fileira do cinema,",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [
+        {"quem": "p2", "pos": [-1, 4.1], "olha": 180, "acao": "sentar", "altura": 0.32, "cara": "medo"},
+        {"quem": "p3", "pos": [1, 4.1], "olha": 180, "acao": "sentar", "altura": 0.4, "cara": "medo"},
+        {"quem": "p1", "pos": [-1, 6.2], "olha": 180, "acao": "sentar", "altura": 0.87, "cara": "medo"},
+        {"quem": "coisa", "pos": [1, 10.4], "olha": 180, "acao": "sentar", "altura": 1.97}
+      ],
+      "camera": {"plano": "aberto", "alvo": [0.1, 0.6, 5], "mov": "aproxima", "lado": 180, "olhar_y": 0.2},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "porque quem senta lá chega mais perto quando você olha.",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [{"quem": "coisa", "pos": [1, 8.3], "olha": 180, "acao": "sentar", "altura": 1.42}],
+      "camera": {"plano": "medio", "alvo": "coisa", "mov": "aproxima", "olhar_y": -0.4},
+      "sfx": ["boom"]
+    },
+    {
+      "fala": "Na escola, dizem que é o Papai Noel,",
+      "cenario": "escola", "hora": "dia",
+      "atores": [
+        {"quem": "caua", "pos": [-0.75, -1.2], "olha": 75, "acao": "sussurrar", "cara": "desconfiado"},
+        {"quem": "yasmin", "pos": [0.75, -1.2], "olha": -15, "acao": "parado", "cara": "choque", "segura": {"forma": "papel", "texto": "É O|NOEL!", "escala": 0.5}}
+      ],
+      "camera": {"plano": "dupla", "alvo": ["caua", "yasmin"], "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "vigiando quem se comporta. A Yasmin adorou saber.",
+      "cenario": "escola", "hora": "dia",
+      "atores": [{"quem": "yasmin", "pos": [0.6, -1.2], "olha": 0, "acao": "comemorar", "cara": "feliz"}],
+      "camera": {"plano": "perto", "alvo": "yasmin", "mov": "aproxima", "zoom": 0.85, "olhar_y": -0.3}
+    },
+    {
+      "fala": "O pai dela dirige ônibus,",
+      "cenario": "cidade", "hora": "tarde",
+      "atores": [
+        {"quem": "pai", "pos": [-0.95, 0.6], "olha": 25, "acao": "parado", "cara": "triste"},
+        {"quem": "yasmin", "pos": [0.8, 0.6], "olha": -40, "acao": "parado", "cara": "triste"}
+      ],
+      "camera": {"plano": "dupla", "alvo": ["pai", "yasmin"], "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "e ia passar o Natal na estrada.",
+      "cenario": "onibus", "hora": "noite", "texto_cenario": "BEM LONGE",
+      "camera": {"plano": "aberto", "alvo": [0, 0.4, -4.4], "mov": "aproxima", "olhar_y": 0.6},
+      "sfx": ["vento"]
+    },
+    {
+      "fala": "Ela só queria pedir ele de volta.",
+      "cenario": "cidade", "hora": "noite",
+      "atores": [{"quem": "yasmin", "pos": [0, 0.8], "olha": 0, "acao": "parado", "cara": "triste", "segura": {"forma": "papel", "texto": "MEU|PAI", "escala": 0.55}}],
+      "luzes": [{"pos": [0.5, 3.5, 4], "cor": "#ffd9a0", "forca": 0.9}],
+      "camera": {"plano": "medio", "alvo": "yasmin", "mov": "aproxima", "olhar_y": -0.3}
+    },
+    {
+      "fala": "O filme começou, e ela virou pra trás.",
+      "cenario": "cinema", "hora": "noite", "telao": "texto", "texto_cenario": "FELIZ|NATAL",
+      "atores": [{"quem": "yasmin", "pos": [0.9, -1.2], "olha": 10, "acao": "olhar_volta", "cara": "confuso"}],
+      "camera": {"plano": "aberto", "alvo": [0.3, 0, -2.6], "mov": "aproxima", "olhar_y": 0.4},
+      "sfx": ["whoosh"]
+    },
+    {
+      "fala": "Lá no fundo, um gorro vermelho. Ela deu tchau,",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [
+        {"quem": "yasmin", "pos": [0.1, 2.6], "olha": 0, "acao": "acenar", "cara": "neutro"},
+        {"quem": "p1", "pos": [-3, 6.2], "olha": 180, "acao": "sentar", "altura": 0.87, "cara": "rindo"},
+        {"quem": "coisa", "pos": [1, 10.4], "olha": 180, "acao": "sentar", "altura": 1.97}
+      ],
+      "camera": {"plano": "ombro", "alvo": "yasmin", "mov": "aproxima", "lado": 198, "olhar_y": 0.9}
+    },
+    {
+      "fala": "e ele não deu.",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [{"quem": "coisa", "pos": [1, 10.4], "olha": 180, "acao": "sentar", "altura": 1.97}],
+      "camera": {"plano": "perto", "alvo": "coisa", "mov": "aproxima", "zoom": 0.8, "olhar_y": -0.3},
+      "sfx": ["batida"]
+    },
+    {
+      "fala": "Olhou de novo: uma fileira mais perto.",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [
+        {"quem": "yasmin", "pos": [0.1, 2.6], "olha": 0, "acao": "parado", "cara": "neutro"},
+        {"quem": "p1", "pos": [-3, 6.2], "olha": 180, "acao": "sentar", "altura": 0.87, "cara": "rindo"},
+        {"quem": "coisa", "pos": [1, 8.3], "olha": 180, "acao": "sentar", "altura": 1.42}
+      ],
+      "camera": {"plano": "ombro", "alvo": "yasmin", "mov": "aproxima", "lado": 198, "olhar_y": 0.7},
+      "sfx": ["susto"]
+    },
+    {
+      "fala": "O cinema inteiro riu, menos ele.",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [
+        {"quem": "p2", "pos": [-1, 6.2], "olha": 180, "acao": "sentar", "altura": 0.87, "cara": "rindo"},
+        {"quem": "p3", "pos": [1, 6.2], "olha": 180, "acao": "sentar", "altura": 0.95, "cara": "rindo"},
+        {"quem": "p1", "pos": [-1, 8.3], "olha": 180, "acao": "sentar", "altura": 1.42, "cara": "rindo"},
+        {"quem": "coisa", "pos": [1, 8.3], "olha": 180, "acao": "sentar", "altura": 1.42}
+      ],
+      "camera": {"plano": "dupla", "alvo": ["p2", "p3"], "mov": "aproxima", "lado": 180, "olhar_y": 0.6}
+    },
+    {
+      "fala": "Olhou de novo, e ele tava bem atrás dela.",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [
+        {"quem": "yasmin", "pos": [1, 4.1], "olha": 180, "acao": "sentar", "altura": 0.38, "cara": "neutro", "cara_depois": "feliz", "troca_em": 0.5},
+        {"quem": "coisa", "pos": [1, 6.2], "olha": 180, "acao": "sentar", "altura": 0.87}
+      ],
+      "camera": {"plano": "medio", "alvo": "yasmin", "mov": "soco", "olhar_y": 0.1},
+      "sfx": ["boom"]
+    },
+    {
+      "fala": "Papai Noel, traz meu pai pra casa?",
+      "cenario": "cinema", "hora": "noite", "telao": "branco",
+      "atores": [
+        {"quem": "yasmin", "pos": [1, 4.1], "olha": 180, "acao": "sentar", "altura": 0.38, "cara": "feliz"},
+        {"quem": "coisa", "pos": [1, 6.2], "olha": 180, "acao": "sentar", "altura": 0.87}
+      ],
+      "camera": {"plano": "medio", "alvo": "yasmin", "mov": "aproxima", "lado": 20, "zoom": 1.15, "olhar_y": 0.3}
+    },
+    {
+      "fala": "Aí o filme parou, e no telão apareceu o Papai Noel:",
+      "cenario": "cinema", "hora": "noite", "telao": "noel",
+      "atores": [{"quem": "noel", "pos": [0, -9.6], "altura": 1.6, "olha": 0, "acao": "acenar", "cara": "feliz"}],
+      "camera": {"plano": "aberto", "alvo": [0, 0.6, -5], "mov": "aproxima", "olhar_y": 1.2},
+      "sfx": ["sino"]
+    },
+    {
+      "fala": "oi, Yasmin, seu pai já tá chegando!",
+      "cenario": "onibus", "hora": "amanhecer", "texto_cenario": "PRA CASA",
+      "camera": {"plano": "medio", "alvo": [-1.5, 2.6, -6], "mov": "aproxima", "zoom": 0.95}
+    },
+    {
+      "fala": "Mas...",
+      "cenario": "cinema", "hora": "noite", "telao": "noel",
+      "atores": [{"quem": "noel", "pos": [0, -9.6], "altura": 1.6, "olha": 0, "acao": "parado", "cara": "feliz", "cara_depois": "choque", "troca_em": 0.3}],
+      "camera": {"plano": "perto", "alvo": "noel", "mov": "aproxima", "olhar_y": -0.2},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "quem é esse aí atrás de você?",
+      "cenario": "cinema", "hora": "noite", "telao": "noel", "efeito": "tremer",
+      "atores": [
+        {"quem": "yasmin", "pos": [1, 4.1], "olha": 180, "acao": "sentar", "altura": 0.38, "cara": "choque"},
+        {"quem": "coisa", "pos": [1, 5.4], "olha": 180, "acao": "espreitar", "altura": 0.57}
+      ],
+      "luzes": [{"pos": [1, 4.2, 0.6], "cor": "#b9cfff", "forca": 0.45}],
+      "camera": {"plano": "medio", "alvo": "yasmin", "mov": "aproxima", "zoom": 0.9, "olhar_y": 0.05},
+      "sfx": ["susto", "boom"]
+    }
+  ]
+}

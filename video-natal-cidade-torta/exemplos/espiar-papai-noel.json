@@ -1,0 +1,152 @@
+{
+  "titulo": "nessa cidade é proibido espiar o papai noel",
+  "emocao": "medo",
+  "variante": 0,
+  "voz": "pt-BR-AntonioNeural",
+  "velocidade": "+16%",
+  "musica": "terror",
+  "cauda": 1.3,
+  "personagens": {
+    "noel": {"tipo": "noel", "sombrio": true},
+    "theo": {"idade": "crianca", "pele": "#e0a07a", "camisa": "#22c55e", "calca": "#1e3a8a", "cabelo": "bagunca", "cor_cabelo": "#7c2d12", "manga_longa": true},
+    "lia": {"idade": "crianca", "escala": 1.15, "pele": "#e0a07a", "camisa": "#f472b6", "calca": "#7c3aed", "cabelo": "rabo", "cor_cabelo": "#7c2d12", "manga_longa": true},
+    "mae": {"pele": "#e0a07a", "camisa": "#0ea5e9", "calca": "#374151", "cabelo": "longo", "cor_cabelo": "#7c2d12", "manga_longa": true}
+  },
+  "cenas": [
+    {
+      "fala": "Nessa cidade, é proibido espiar o Papai Noel,",
+      "cenario": "praca", "hora": "noite",
+      "multidao": {"n": 9, "acao": "chorar", "cara": "sono", "olha": 0, "x": [-3.2, 3.2], "z": [-2.6, 1.6]},
+      "camera": {"plano": "aberto", "alvo": [0, 0, -1], "mov": "aproxima", "olhar_y": 0.1},
+      "sfx": ["guizo"]
+    },
+    {
+      "fala": "porque ele odeia ser visto.",
+      "cenario": "oficina", "hora": "noite", "efeito": "tremer",
+      "atores": [{"quem": "noel", "pos": [0, -2.2], "olha": 0, "acao": "espreitar"}],
+      "camera": {"plano": "baixo", "alvo": "noel", "mov": "aproxima", "olhar_y": 0.5},
+      "sfx": ["boom"]
+    },
+    {
+      "fala": "Por causa disso, às dez da noite, as luzes se apagam,",
+      "cenario": "rua_casas", "hora": "noite", "apagado": true,
+      "multidao": {"n": 6, "acao": "correr", "cara": "medo", "largura": 3},
+      "camera": {"plano": "aberto", "alvo": [0, 0, -8], "mov": "desce"},
+      "sfx": ["vento"]
+    },
+    {
+      "fala": "e toda criança fecha bem os olhos.",
+      "cenario": "quarto", "hora": "noite",
+      "atores": [{"quem": "theo", "acao": "dormir", "cara": "sono"}, {"quem": "lia", "acao": "dormir", "cara": "sono"}],
+      "camera": {"plano": "alto", "alvo": ["theo", "lia"], "mov": "aproxima", "zoom": 1.5, "olhar_y": -0.5}
+    },
+    {
+      "fala": "Mas o Theo queria ver com os próprios olhos.",
+      "cenario": "quarto", "hora": "noite",
+      "atores": [{"quem": "theo", "pos": [0.4, -0.6], "olha": 0, "acao": "parado", "cara": "sorriso_mau"}],
+      "luzes": [{"pos": [0.5, 4, 2], "cor": "#ffd9a0", "forca": 0.8}],
+      "camera": {"plano": "medio", "alvo": "theo", "mov": "soco"}
+    },
+    {
+      "fala": "Então ele fingiu que tava dormindo,",
+      "cenario": "quarto", "hora": "noite", "apagado": true,
+      "atores": [{"quem": "theo", "acao": "dormir", "cara": "sono"}],
+      "luzes": [{"pos": [-2.6, 4.5, -1.5], "cor": "#9db8ff", "forca": 0.9}],
+      "camera": {"plano": "aberto", "alvo": "theo", "mov": "aproxima", "lado": 28, "olhar_y": -0.4}
+    },
+    {
+      "fala": "e deixou um olho aberto.",
+      "cenario": "quarto", "hora": "noite", "apagado": true,
+      "atores": [{"quem": "theo", "acao": "dormir", "cara": "sono", "cara_depois": "espiando", "troca_em": 0.35}],
+      "luzes": [{"pos": [-2.6, 4.5, -1.5], "cor": "#9db8ff", "forca": 0.9}],
+      "camera": {"plano": "alto", "alvo": "theo", "mov": "aproxima", "zoom": 1.5},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "À meia-noite, ele ouviu passos no telhado.",
+      "cenario": "telhado", "hora": "noite",
+      "atores": [{"quem": "noel", "pos": [-2.5, -7], "ate": [1.2, -3.2], "acao": "andar"}],
+      "luzes": [{"pos": [-1, 3, 0], "cor": "#b9c8ff", "forca": 0.8}],
+      "camera": {"plano": "aberto", "alvo": [0.6, 0, -4.5], "mov": "aproxima", "lado": -12, "olhar_y": 1.6},
+      "sfx": ["passos"]
+    },
+    {
+      "fala": "Depois, na sala.",
+      "cenario": "sala", "hora": "noite", "apagado": true,
+      "atores": [{"quem": "noel", "pos": [0, -4.4], "ate": [0, -2.2], "acao": "andar"}],
+      "luzes": [{"pos": [0, 4, 1], "cor": "#8fa8ff", "forca": 0.7}],
+      "camera": {"plano": "aberto", "alvo": [0, 0, -3], "mov": "fixa", "olhar_y": 1.4},
+      "sfx": ["passos"]
+    },
+    {
+      "fala": "E aí, a porta do quarto abriu.",
+      "cenario": "quarto", "hora": "noite", "apagado": true,
+      "atores": [{"quem": "theo", "acao": "dormir", "cara": "espiando", "cara_depois": "medo", "troca_em": 0.5}],
+      "luzes": [{"pos": [-4.6, 3, 2.6], "cor": "#ffd27a", "forca": 1.2, "alcance": 16}],
+      "camera": {"plano": "alto", "alvo": "theo", "mov": "aproxima", "zoom": 1.7},
+      "sfx": ["rangido"]
+    },
+    {
+      "fala": "O Papai Noel chegou bem perto,",
+      "cenario": "quarto", "hora": "noite", "apagado": true,
+      "atores": [
+        {"quem": "theo", "acao": "dormir", "cara": "sono"},
+        {"quem": "noel", "pos": [0.1, -1.9], "ate": [-1.75, -2.9], "acao": "andar"}
+      ],
+      "luzes": [{"pos": [-1.5, 4, 1], "cor": "#9db8ff", "forca": 1}],
+      "camera": {"plano": "alto", "alvo": [-2.5, 0, -3.4], "mov": "aproxima", "lado": 14, "zoom": 1.05, "olhar_y": 0.2},
+      "sfx": ["batida"]
+    },
+    {
+      "fala": "olhou pra ele... e sorriu.",
+      "cenario": "quarto", "hora": "noite", "apagado": true,
+      "atores": [{"quem": "noel", "pos": [0.5, -1.5], "olha": 0, "acao": "espreitar"}],
+      "luzes": [{"pos": [-1.5, 2, 1.5], "cor": "#9db8ff", "forca": 0.5}],
+      "camera": {"plano": "perto", "alvo": "noel", "mov": "aproxima", "olhar_y": -0.15},
+      "sfx": ["susto"]
+    },
+    {
+      "fala": "De manhã, o Theo acordou na sala.",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "theo", "pos": [1.9, -1.6], "olha": -10, "acao": "parado", "cara": "confuso"}],
+      "camera": {"plano": "rosto", "alvo": "theo", "mov": "afasta"},
+      "sfx": ["sino"]
+    },
+    {
+      "fala": "Ele chamou a irmã, e ela nem ouviu.",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "lia", "pos": [0.6, -1.8], "olha": 25, "acao": "comemorar", "cara": "rindo"}],
+      "objetos": [{"forma": "presente", "pos": [-0.9, 0, -0.9], "cor": "#2563eb", "cor_laco": "#ffffff"}],
+      "camera": {"plano": "medio", "alvo": "lia", "mov": "orbita"}
+    },
+    {
+      "fala": "Chamou a mãe, e ela passou reto.",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "mae", "pos": [-2.2, -3.0], "ate": [1.4, 0.8], "acao": "andar", "cara": "feliz"}],
+      "camera": {"plano": "baixo", "alvo": [-0.2, 0, -0.6], "mov": "fixa", "zoom": 0.7, "olhar_y": -0.3}
+    },
+    {
+      "fala": "Aí a irmã achou um último presente,",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "lia", "pos": [-0.3, -2.2], "olha": 40, "acao": "apontar", "cara": "choque"}],
+      "objetos": [{"forma": "presente", "id": "pres", "pos": [1.5, 0, -1.2], "cor": "#c81e2b", "cor_laco": "#facc15", "escala": 1.15}],
+      "camera": {"plano": "dupla", "alvo": ["lia", "pres"], "mov": "aproxima"},
+      "sfx": ["suspense"]
+    },
+    {
+      "fala": "abriu, e gritou de alegria:",
+      "cenario": "sala", "hora": "amanhecer",
+      "atores": [{"quem": "lia", "pos": [0, -1.2], "olha": 0, "acao": "gritar", "cara": "rindo"}],
+      "camera": {"plano": "perto", "alvo": "lia", "mov": "soco"},
+      "sfx": ["whoosh"]
+    },
+    {
+      "fala": "mãe, é igualzinho ao Theo!",
+      "cenario": "sala", "hora": "amanhecer", "efeito": "tremer",
+      "objetos": [{"forma": "boneco", "id": "bon", "de": "theo", "caixa": true, "texto": "FEITO À MÃO", "vira": true, "pos": [0, 0, -1.6]}],
+      "luzes": [{"pos": [0, 2.6, 1.6], "cor": "#ffe7c2", "forca": 0.5}],
+      "camera": {"plano": "rosto", "alvo": "bon", "mov": "aproxima"},
+      "sfx": ["susto", "boom"]
+    }
+  ]
+}
