@@ -56,6 +56,9 @@ CITADOS = [
 LOCO = {"andar", "andar_costas", "correr", "fugir"}
 
 
+CARAS = {"neutro", "feliz", "rindo", "sorriso_mau", "medo", "choque", "triste", "chorando", "bravo", "confuso", "desconfiado", "sono", "vazio"}
+
+
 def direcao(sb):
     """Avisos de direção: coisa citada que não aparece, gente correndo sem sair do lugar, sono fora da cama."""
     av, pers = [], sb.get("personagens", {})
@@ -63,6 +66,9 @@ def direcao(sb):
         fala, atores = (c.get("fala") or "").lower(), c.get("atores") or []
         tem = {o.get("forma") for o in c.get("objetos") or []}
         for a in atores:
+            for k in ("cara", "cara_depois"):
+                if a.get(k) and a[k] not in CARAS:
+                    av.append(f'cena {i}: cara "{a[k]}" não existe, o rosto sai neutro. Use: {", ".join(sorted(CARAS))}.')
             tem |= set(pers.get(a.get("quem"), {}).get("acessorios", []))
             s = a.get("segura")
             tem.add(s.get("forma") if isinstance(s, dict) else s)
