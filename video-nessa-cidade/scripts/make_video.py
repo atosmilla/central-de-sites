@@ -183,7 +183,7 @@ def alinhar(sb, words, dur_audio):
                 times[q] = (lo + (q - j) * step, lo + (q - j + 1) * step)
             j = e
         j += 1
-    cauda = sb.get("cauda", 0.7)
+    cauda = sb.get("cauda", 1.6 if sb.get("cta") else 0.7)   # com pedido de inscrição, um respiro pra dar tempo de ler
     fim = times[-1][1] + cauda
     starts = []
     for i in range(len(sb["cenas"])):

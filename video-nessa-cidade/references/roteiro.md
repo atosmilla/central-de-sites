@@ -14,6 +14,9 @@ Análise feita em cima do canal @v1tin2 (nitiv), em dezembro de 2026. Use a **en
 7. Título
 8. Teste antes de renderizar
 9. Formato debate (vídeo de pergunta)
+10. Prender criança de 7 a 10 anos (o absurdo que segura até o fim)
+11. Onde se passa: variar o lugar
+12. Pedido de inscrição, curtida e compartilhamento (só quando o usuário pedir)
 
 ## 1. O motor
 
@@ -38,7 +41,7 @@ O exemplo da coluna da direita é o vídeo de referência (41 s), desmontado.
 | 6. Racha | 31–38 | A regra cobra de alguém na nossa frente, e a reação do protagonista está errada. | "Uma criatura levou o homem e Pablo começou a rir." |
 | 7. Virada | 38–41 | "E é por isso que..." + a verdade em **até 6 palavras**. O vídeo acaba na hora. | "E é por isso que o idoso teve medo dele. O Pablo era dono dos monstros." |
 
-Depois da última palavra não existe nada: nem moral, nem explicação, nem "se inscreve". Cada segundo depois do twist joga fora o replay. Única exceção: o formato debate (seção 9), que termina na pergunta.
+Depois da última palavra não existe nada: nem moral, nem explicação, nem "se inscreve". Cada segundo depois do twist joga fora o replay. Exceções: o formato debate (seção 9), que termina na pergunta, e o pedido de inscrição quando o usuário pedir (seção 12).
 
 ## 3. Formato longo (90–130 s, 280–380 palavras)
 
@@ -101,8 +104,9 @@ Leia o roteiro e responda com sinceridade. Um "não" significa reescrever, e ree
 2. Antes dos 15 s existe uma pergunta que eu quero ver respondida?
 3. Eu adivinharia o final na metade? (Se sim, o twist é fraco ou a pista está clara demais.)
 4. Depois do final, pelo menos uma cena anterior muda de significado?
-5. A última frase funciona cortando tudo o que viria depois dela? (No formato debate: a última frase é a pergunta?)
+5. A última frase funciona cortando tudo o que viria depois dela? (No formato debate: a última frase é a pergunta? Com pedido de inscrição: ele vem depois do twist, curto, e o twist continua sendo a frase forte?)
 6. Alguém iria nos comentários escrever "pera, então..."?
+7. Uma criança de 8 anos entenderia a regra só vendo, e contaria a história pro amigo no recreio?
 
 ## 9. Formato debate (vídeo de pergunta)
 
@@ -116,3 +120,53 @@ Ordem: regra → os dois lados (ou a proposta e o preço dela) → uma pessoa pr
 - A pergunta se responde com uma palavra: "Flamengo ou Corinthians?", "Você apertava?". Se precisar do "comenta", ponha antes: "Comenta: Messi ou Cristiano?"
 - A última cena mostra as opções na tela, uma `placa` para cada lado.
 - O começo pode apresentar o dilema, mas a pergunta direta a quem assiste fica guardada para o fim.
+
+## 10. Prender criança de 7 a 10 anos (o absurdo que segura até o fim)
+
+O público do canal tem de 7 a 10 anos. Criança larga o vídeo no segundo em que não acontece nada, e fica até o fim quando quer saber "e aí, o que aconteceu?".
+
+**Os 2 primeiros segundos.** A cena 1 já mostra o impossível acontecendo, com movimento, `soco` na câmera e um `sfx`. Nunca abra com gente parada ou com a cidade vazia. Primeira frase com até 12 palavras, começando por "Nessa cidade". Fórmulas que funcionam:
+- "Nessa cidade, é proibido [coisa que criança faz todo dia]." (bocejar na aula, pedir mais um minuto, falar de boca cheia)
+- "Nessa cidade, quando você [ato banal], [coisa gigante e engraçada] acontece." (quando você arrota, vira balão)
+- "Nessa cidade, todo [professor / prefeito / cachorro] é [absurdo]." (o prefeito é um frango)
+
+**Uma regra só, levada a sério.** O absurdo prende quando o mundo inteiro trata a regra como normal. As consequências sobem em 3 degraus: pequeno (acontece com uma pessoa), grande (com a cidade toda) e gigante (com o herói, no pior momento). Alguma coisa nova na tela a cada ~8 s: um objeto, um lugar, um personagem, uma reação. O final precisa ter lógica, porque criança percebe quando a história "trapaceia".
+
+**O mundo da criança.** Escola, dever de casa, recreio, lanche, banho, hora de dormir, videogame, celular, pet, irmão mais novo, mercado com os pais, festa de aniversário, presente. Adulto fazendo papel de bobo (o professor, o prefeito) funciona muito. Nojeira leve também: meleca, pum, gosma, arroto.
+
+**Pontos de partida** (sempre com um twist novo, nunca igual):
+- o dever de casa foge e engole a mochila
+- quem arrota vira balão e sai voando
+- o professor é três crianças dentro de um casaco
+- o mercado vende irmãos, e não aceita devolução
+- à meia-noite todo adulto vira bebê
+- o prefeito é um frango, e ninguém comenta
+- a sopa dá ordens
+- a piscina é de gelatina
+- quem fala "já volto" só volta no ano seguinte
+- o cachorro faz o dever e tira nota melhor que o dono
+
+**O que não entra** (o canal é infantil): sangue, morte mostrada, arma, criança apanhando como piada, estranho levando criança de forma realista, pais que somem pra sempre, e qualquer desafio que a criança possa imitar em casa (fogo, prender a respiração, pular de altura, se trancar em geladeira, máquina ou carro, comer coisa que não é comida, brincar na rua). Monstro, susto leve, suspense e sumiço que se resolve continuam valendo: é o gênero.
+
+## 11. Onde se passa: variar o lugar
+
+Nos primeiros 40 vídeos do canal, sala, rua, quarto e praça somaram 85% das cenas, e os vídeos começaram a parecer todos iguais. Por isso:
+- Antes de escolher, olhe os últimos roteiros da pasta do canal. O lugar principal do vídeo novo não pode ser o mesmo dos 3 últimos. Se a história pede mesmo um quarto, use outra `variante`.
+- Use 3 ou 4 lugares por vídeo. Nenhum com mais da metade das cenas, a não ser que a história seja presa num lugar (trancados no mercado, a noite toda no quarto). Nesse caso, varie o plano e o canto do cômodo.
+- O lugar faz parte da piada: a regra do arroto fica melhor na igreja em silêncio, a regra da comida no mercado ou na lanchonete, a do dever na escola.
+- Igreja é lugar de respeito: nada de monstro, terror ou piada com religião. Serve pra silêncio, casamento, coral.
+- Os cenários de casa e de rua têm 5 versões (`"variante": 0` a `4` na cena, ou `"mundo"` na raiz pra mudar o vídeo inteiro). A lista está no guia de storyboard.
+
+## 12. Pedido de inscrição, curtida e compartilhamento (só quando o usuário pedir)
+
+Vem **desligado**. Só entra quando o usuário pedir ("pede inscrito", "põe um pedido de like", "com CTA", "pede pra seguir"). Se ele não falou nada, o vídeo termina no twist.
+
+- **Um pedido só por vídeo**, sempre no fim, depois do twist. Nunca no meio: derruba a retenção e quebra a história.
+- **Padrão: só na tela, sem voz.** Uma placa na última cena ("SE INSCREVE PRA MAIS CIDADES!") e o twist continua sendo a última coisa falada. Assim o replay não quebra.
+- **Falado** (se ele pedir falado): uma cena a mais depois do twist, de até 8 palavras, mais ou menos 1 s. Avise que custa um pouco de replay.
+- Modelos (adapte à piada do vídeo): "Se inscreve pra visitar mais cidades tortas." · "Curte se você moraria nessa cidade." · "Mostra esse vídeo pra sua família." · "Segue pra conhecer a próxima cidade." · "Comenta: você obedeceria essa regra?"
+- **"Comenta"**: no YouTube, vídeo marcado como "conteúdo para crianças" fica com os comentários desligados. Só peça comentário se o usuário disser que o vídeo não é marcado como infantil ou se for pra outra rede, e avise isso na entrega.
+- **"Parte 2"** só se a parte 2 existir (pra série, use a skill de série).
+- **Nunca**: ameaça ("curte senão o monstro vem te pegar"), contagem pra forçar, corrente ("manda pra 10 pessoas"), sorteio ou prêmio falso, nem pedir nome, idade, escola, cidade, foto, mensagem ou link.
+- Como montar no storyboard: seção "Pedido de inscrição no fim" do guia de storyboard.
+

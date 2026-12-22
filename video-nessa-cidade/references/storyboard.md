@@ -31,7 +31,9 @@ Um exemplo completo e testado: [../exemplos/boa-noite-lua.json](../exemplos/boa-
 | `voz` | `pt-BR-AntonioNeural` (homem, padrão), `pt-BR-FranciscaNeural` (mulher), `pt-BR-ThalitaMultilingualNeural` (mulher, mais jovem). Qualquer voz do edge-tts serve, inclusive em outros idiomas. |
 | `velocidade` | O ritmo do gênero é rápido: `+15%` a `+22%`. |
 | `musica` | `misterio`, `terror`, `emocional`, `leve`, `nenhuma`, ou o caminho de um mp3/wav (relativo ao JSON). |
-| `cauda` | Segundos depois da última palavra. Curto de propósito. |
+| `cauda` | Segundos depois da última palavra. Curto de propósito (com `cta`, o padrão sobe pra 1,6). |
+| `mundo` | `1` a `4`: troca a versão de todos os cenários do vídeo (cores, papel de parede, casas, lojas). Uma `variante` na cena vale mais que o `mundo`. |
+| `cta` | Só quando o usuário pedir. `"inscrever"`, `"curtir"`, `"compartilhar"`, `"seguir"`, `"comentar"` ou `{"texto": "...", "cor": "#ff1f3d", "segundos": 2.4}`. Ver "Pedido de inscrição no fim". |
 
 ## Personagens
 
@@ -67,8 +69,18 @@ Não-humanos:
 ```json
 "coisa":  {"tipo": "monstro",  "escala": 2.6, "cor": "#0b0b10", "olhos": "#fff6b0"},
 "bicho":  {"tipo": "criatura", "escala": 1,   "olhos": "#ff3030"},
-"alma":   {"tipo": "fantasma", "opacidade": 0.72}
+"alma":   {"tipo": "fantasma", "opacidade": 0.72},
+"rex":    {"tipo": "bicho", "especie": "cachorro", "cor": "#c98a4b"},
+"mia":    {"tipo": "bicho", "especie": "gato", "cor": "#f59e42", "olhos": "#16a34a"}
 ```
+
+`bicho` é o animal de estimação (cachorro ou gato, ~1,4 de altura): abana o rabo, pisca, e mexe a boca com `"acao": "falar"`. Aceita `parado`, `falar`, `andar`, `correr`, `olhar_volta`, e `cor_orelha`, `cor_barriga`, `cor_coleira`. `criatura` é bicho de terror, não use pra pet.
+
+Pessoa aceita `"opacidade": 0.35` pra ficar quase invisível.
+
+Objetos a mais: `bola` (futebol, `escala` .5), `casa` (`cor`, `cor_telhado`), `chinelo`.
+
+O cenário `campo` é um estádio: marca do pênalti na origem, gol em z = -9 (goleiro em `[0, -8.3]`), torcida amarela à esquerda e vermelha à direita.
 
 `monstro` é alto, com chifres, costelas à mostra, garras e braços até o chão (~4,5 de altura em escala 1, fora os chifres; uma pessoa tem 2,75). Ele respira, pisca, mexe os dedos e abre a boca sozinho, e anda de verdade quando tem `ate` (inclusive em `espreitar`). `cor` tinge a pele, `cor_osso` os ossos. `criatura` é quadrúpede. `fantasma` flutua.
 
@@ -93,12 +105,27 @@ Não-humanos:
 
 | Campo | Valores |
 |---|---|
-| `cenario` | `cidade` (avenida de lojas com letreiros, toldos, carros, árvores, faixa de pedestre em z=0), `rua_casas` (bairro de casas com cerca, carro na garagem e árvores), `praca` (fonte, canteiros, parquinho, bancos), `floresta` (trilha, pinheiros, cogumelos, pedras; vaga-lumes à noite), `praia` (mar, píer, barcos, guarda-sóis, castelo de areia), `quarto` (cama, janela com cortina, mesa com computador, estante, tapete, brinquedos), `sala` (sofá, TV, estante, mesa de jantar, quadros, tapete), `escola` (lousa escrita, carteiras com corredor central, mural, mapa), `vazio` |
+| `cenario` | `cidade` (avenida de lojas com letreiros, toldos, carros, árvores, faixa de pedestre em z=0), `rua_casas` (bairro de casas com cerca, carro na garagem e árvores), `praca` (fonte, canteiros, parquinho, bancos), `floresta` (trilha, pinheiros, cogumelos, pedras; vaga-lumes à noite), `praia` (mar, píer, barcos, guarda-sóis, castelo de areia), `quarto` (cama, janela com cortina, mesa com computador, estante, tapete, brinquedos), `sala` (sofá, TV, estante, mesa de jantar, quadros, tapete), `escola` (lousa escrita, carteiras com corredor central, mural, mapa), `mercado`, `igreja`, `shopping`, `hospital`, `lanchonete`, `parquinho`, `cozinha` (tabela abaixo), `vazio` |
 | `hora` | `dia`, `tarde`, `amanhecer`, `noite` |
 | `clima` | `chuva`, `neve`, `neblina`, ou omita |
 | `efeito` | `tremer` (impacto), `flash`, `vermelho` (perigo), `pb` (flashback), `escurecer` (some no preto), ou omita |
 | `apagado` | `true` apaga janelas e postes; em ambiente interno, escurece o cômodo |
+| `variante` | `0` (padrão) a `4`: outra versão do mesmo cenário. Quarto rosa, verde, amarelo ou roxo; sala azul, salmão, verde ou lilás; escola de outra cor; na rua, na cidade e na praça, outras casas, lojas e cores. Use pra não repetir o mesmo cômodo de vídeo em vídeo. Sem `variante`, os roteiros antigos ficam iguais. |
 | `sfx` | toca no início da cena: `boom` (revelação), `susto` (aparição), `suspense` (subida de 2 s antes de algo), `batida` (coração), `whoosh` (movimento), `sino` (abertura, magia) |
+
+**Lugares novos** (todos cheios, com móveis sólidos e o centro livre pros atores; à noite acendem lustre, velas ou luminárias):
+
+| Cenário | O que tem | Onde os atores ficam bem |
+|---|---|---|
+| `mercado` | gôndolas de produtos coloridos dos lados e no fundo, caixa com esteira e registradora (frente direita), banca de frutas (frente esquerda), carrinhos, placas de oferta | corredor do meio, x de -3,5 a 3,5, z de -5 a 3 |
+| `igreja` | tapete vermelho, 5 fileiras de bancos de cada lado, altar com velas e flores, cruz, vitrais, lustres. Lugar de respeito: sem monstro, terror ou piada com religião | no corredor, x = 0, z de -6 a 6. Em cima do altar: `altura` 0.4 |
+| `shopping` | 6 lojas com vitrine e letreiro (brinquedos, sorvete, tênis, games, doces, roupas), escada rolante e elevador de vidro, mezanino, bancos, balões | o meio todo, x de -5 a 5, z de -5 a 6 |
+| `hospital` | quarto com 2 camas, soro, monitor, cortina, placas "QUARTO 7" e "MELHORAS!", poltrona, pia | x de -2 a 2, z de -1 a 5. As camas são cenário: `deitar` aqui fica no chão (use `altura`) |
+| `lanchonete` | piso xadrez, balcão com hambúrguer e milk-shake, chapa, cardápio iluminado, banquetas, mesas "booth", geladeira | atendente atrás do balcão em z ≈ -5,8; clientes de z -2 a 4. Plano de cliente olhando pro atendente: use `lado` ou alvo num ponto como `[0, 1, -1.5]` |
+| `parquinho` | (externo) areia, escorregador, balanço, gangorra, gira-gira, cerca, árvores, bancos | centro, x de -3 a 3, z de -3 a 5 |
+| `cozinha` | azulejo, pia, fogão com panelas, coifa, armários, geladeira com ímãs, janela, mesa com cadeiras | quem cozinha em z ≈ -4,6; o meio fica livre |
+
+Multidão nesses lugares: dê `x` e `z` (ex.: `"x": [-6, 6], "z": [-5, -3]`) pra ninguém parar entre a câmera e o herói.
 
 ## Atores e ações
 
@@ -111,7 +138,8 @@ Não-humanos:
 - `pos` é `[x, z]` no chão: x cresce pra direita, z cresce em direção à câmera padrão. O centro do cenário é `[0, 0]`.
 - `ate` faz o ator ir de `pos` até ali ao longo da cena. Os passos acompanham a distância: perto = passinhos, longe = passada larga. Quem usa `andar`, `correr` ou `fugir` sempre encara pra onde vai; aí o `olha` só vira a cabeça (com `andar_costas`, ele vai de costas).
 - Distância boa: `andar` uns 2 m por segundo de cena, `correr` uns 5 a 6. Sem `ate`, quem corre fica dando voltinha num círculo pequeno.
-- Fonte, carros e bancos são sólidos: o motor desvia. `"livre": true` desliga isso (ex.: alguém em pé dentro da fonte de propósito).
+- **Corpo sólido.** Ninguém fica dentro de parede, de móvel ou de outra pessoa, e o motor resolve isso sozinho: quem está parado perto demais de alguém é afastado (a mão não atravessa a mão do outro), quem anda até alguém para na frente dele, quem passa por alguém parado contorna, quem está em cima da cama, da estante ou da mesa é posto do lado. Fonte, carros, bancos, os móveis do quarto, da sala e da escola, e os objetos `mesa`, `cadeira`, `cama`, `fogueira` e `fonte` são sólidos. `"junto": true` no ator deixa chegar colado (abraço). `"livre": true` desliga tudo (ex.: alguém em pé dentro da fonte de propósito).
+- Mesmo assim, deixe as pessoas a 1,5 ou mais uma da outra e longe das paredes: aperto de mão, objeto passando de mão em mão e abraço em close continuam difíceis. Mostre a reação em vez do contato.
 - `segura`: objeto pronto na mão direita, `"segura": "carta"` ou `{"forma": "papel", "texto": "meu|desejo"}`.
 - No `quarto`, `deitar` e `dormir` colocam a pessoa na cama, coberta (não precisa de `pos`; até 2 pessoas). `"no_chao": true` deixa no chão.
 - `olha`: ângulo em graus (`0` = de frente pro +z, `180` = de costas) ou o `id` de outro ator da cena.
@@ -223,10 +251,23 @@ Luz pontual. À noite, um personagem importante quase sempre precisa de uma, na 
 - Duas pessoas em `medio` não cabem num quadro 9:16. Use `dupla` com os dois ids no `alvo`.
 - `rosto` e `pes` supõem o ator em pé e reto. Com `encolhido`, `cair`, `deitar`, `cabisbaixo`, use `alto` ou `medio`.
 - `atacar` vem pra cima da câmera. Use `aberto`, ou `lado` 70–90.
-- Ator a mais de ~6 de x em `cidade` ou `rua_casas` entra nos prédios. Em interiores, fique dentro de ±5.
+- Ator a mais de ~6 de x em `cidade` ou `rua_casas` entra nos prédios. Em interiores, fique dentro de ±5 (o motor puxa pra dentro quem passar da parede).
+- `correr`, `andar` e `fugir` sempre com `ate` longe o bastante (correr: 5 a 6 por segundo de cena; andar: 2). Sem `ate`, a pessoa dá uma volta larga no lugar, desviando de quem está perto; parece correria, mas não leva a lugar nenhum.
 - Monstro com `escala` > 2 só em cenário externo.
 - O quadro 9:16 é estreito: só aparece o que está num corredor de uns ±5 de x atrás do ator. Se você montar `objetos` pra encher o fundo, ponha dentro desse corredor, ou eles ficam fora da tela.
 - Os cômodos deixam o centro livre de móveis (o ator e a câmera passam por ali). Não coloque `objetos` grandes no meio.
+
+## Pedido de inscrição no fim
+
+Só quando o usuário pedir (regras em roteiro.md, seção 12). Na raiz do JSON:
+
+```json
+"cta": "inscrever"
+```
+
+Aparece um botão vermelho animado no alto da tela nos últimos 2,4 s, acima do rosto e longe da legenda, e o vídeo ganha 1,6 s de respiro depois da última palavra. Textos prontos: `inscrever` (SE INSCREVE PRA MAIS CIDADES!), `curtir` (CURTE SE VOCÊ MORARIA AQUI!), `compartilhar` (MOSTRA PRA SUA FAMÍLIA!), `seguir` (SEGUE PRA VER A PRÓXIMA CIDADE!), `comentar` (COMENTA: VOCÊ OBEDECERIA?). Pra um texto que combine com a história: `"cta": {"texto": "SE INSCREVE OU VIRA BALÃO!"}`. Brincadeira com a regra do vídeo pode; ameaça de verdade não.
+
+**Pedido falado** (só se o usuário pedir falado): acrescente uma última cena curta depois do twist, com o `fala` do pedido (até 8 palavras), o herói de frente pra câmera fazendo `acenar` ou `comemorar`, e mantenha o `cta` pro botão aparecer junto.
 
 ## Quando falta alguma coisa no motor
 

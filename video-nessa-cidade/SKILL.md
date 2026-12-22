@@ -1,6 +1,6 @@
 ---
 name: video-nessa-cidade
-description: Cria vídeos curtos virais no estilo "Nessa cidade, todos são obrigados a..." de ponta a ponta — roteiro com regra absurda e plot twist, animação 3D de bonecos estilo Roblox, narração em português, legenda sincronizada, trilha e efeitos — e entrega o MP4 9:16 pronto pra Shorts, Reels e TikTok, de graça e rodando no computador. Use sempre que o usuário pedir um vídeo "nessa cidade", "nesse mundo", "desse tipo", história com plot twist, animação roblox, short de historinha, vídeo narrado pra TikTok/Reels/Shorts, ou quando mandar uma premissa ("uma cidade onde ninguém pode dormir") e quiser ver isso em vídeo — mesmo que ele não diga a palavra skill. Também vale para "faz mais um", "faz uma série desses" e para pedir só o roteiro nesse formato.
+description: Cria vídeos curtos virais no estilo "Nessa cidade, todos são obrigados a..." de ponta a ponta — roteiro com regra absurda e plot twist feito pra prender criança de 7 a 10 anos, animação 3D de bonecos estilo Roblox em vários lugares (casa, rua, praça, escola, mercado, shopping, igreja, hospital, lanchonete), narração em português, legenda sincronizada, trilha e efeitos — e entrega o MP4 9:16 pronto pra Shorts, Reels e TikTok, de graça e rodando no computador. Use sempre que o usuário pedir um vídeo "nessa cidade", "nesse mundo", "desse tipo", história com plot twist, animação roblox, short de historinha, vídeo narrado pra TikTok/Reels/Shorts, ou quando mandar uma premissa ("uma cidade onde ninguém pode dormir") e quiser ver isso em vídeo — mesmo que ele não diga a palavra skill. Também vale para "faz mais um", "faz uma série desses", "pede inscrito/curtida no final" e para pedir só o roteiro nesse formato.
 ---
 
 # Vídeo "Nessa cidade..."
@@ -20,6 +20,10 @@ Se ele mandar o link de um vídeo de referência, assista e extraia a regra, o r
 ### 2. Escreva o roteiro
 
 Leia [references/roteiro.md](references/roteiro.md) inteiro. Ele tem a fórmula dos 7 tempos, os tipos de twist e o teste de qualidade. É a etapa que decide se o vídeo presta, gaste seu esforço aqui: 6 premissas com twist, escolha a melhor, escreva, passe pelos 6 testes do fim do guia.
+
+O público é de 7 a 10 anos: as seções 10 (gancho nos 2 primeiros segundos, absurdo que cresce, o que não pode) e 11 (variar o lugar) valem pra todo vídeo. Antes de escolher o lugar, olhe os últimos roteiros da pasta do canal, se houver, e não repita o lugar principal dos 3 últimos.
+
+Pedido de inscrição, curtida ou compartilhamento só entra quando o usuário pedir (seção 12). Sem pedido, o vídeo termina no twist.
 
 História sempre original. O formato é livre pra usar; a história de outro criador não.
 
@@ -44,6 +48,8 @@ Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva 
 - lugar que não combina com a ação: quem dorme está no `quarto`, na cama; quem come está à mesa
 - objeto da história improvisado com esfera e cone quando existe um pronto (fogueira, relógio, pizza, nuvem...)
 - personagem cortado, fora do quadro, de costas sem querer ou dentro de uma parede
+- gente colada ou atravessando outra pessoa, braço entrando na parede ou num móvel (o motor afasta sozinho, mas confira nas cenas com muita gente e use `--cena N` em quem anda até alguém)
+- o mesmo lugar em quase todas as cenas, ou o mesmo lugar dos últimos vídeos (troque de cenário ou use `variante`)
 - fundo vazio: cada cena precisa de coisas atrás do ator (o cenário já vem cheio; se usou `vazio` ou `objetos`, preencha)
 - rosto escuro demais à noite (falta uma entrada em `luzes`)
 - expressão que contradiz a narração
@@ -85,6 +91,8 @@ Postar o vídeo em qualquer rede é outra ação: só se o usuário pedir.
 | "põe essa música" | `"musica": "caminho/do/arquivo.mp3"` |
 | "em inglês" | roteiro em inglês + uma voz `en-US-*` (ex.: `en-US-AndrewNeural`) |
 | "faz uma série de 5" | 5 premissas com tipos de twist diferentes; um JSON e um MP4 por história |
+| "pede inscrito / like / pra seguir" | `"cta"` na raiz (só quando ele pedir; seção 12 do roteiro, "Pedido de inscrição no fim" no storyboard) |
+| "tá tudo no mesmo lugar / repetitivo" | outro `cenario` (mercado, shopping, igreja, hospital, lanchonete...) ou `"variante"` 1 a 4 na cena |
 | "quero um monstro/objeto que não existe" | seção "Quando falta alguma coisa no motor" do guia de storyboard |
 
 ## Arquivos
@@ -92,5 +100,5 @@ Postar o vídeo em qualquer rede é outra ação: só se o usuário pedir.
 - `references/roteiro.md` — como escrever a história
 - `references/storyboard.md` — todos os campos do JSON, cenários, ações, rostos, câmeras
 - `scripts/make_video.py` — voz, alinhamento das legendas, trilha, render, MP4 (`--checar`, `--previa`, `--grande`, `--cena N`)
-- `assets/engine.js` — o motor 3D
+- `assets/engine.js` — o motor 3D (cenários, corpo sólido, variantes, botão de inscrição)
 - `exemplos/` — um storyboard completo e o MP4 que ele gera
