@@ -4,6 +4,7 @@
   python make_video.py historia.json --checar    # só confere roteiro e ritmo (sem render, instantâneo)
   python make_video.py historia.json --previa    # narração + folha com 1 quadro por cena (segundos)
   python make_video.py historia.json --previa --cena 3   # 12 quadros seguidos da cena 3 (movimento)
+  python make_video.py historia.json --fisica    # confere se alguém atravessa alguém ou anda de costas
   python make_video.py historia.json             # MP4 final, 1080x1920, 30 fps
 
 Na primeira execução cria um venv em ~/.claude/skills-env/video-nessa-cidade e instala o que falta.
@@ -462,6 +463,7 @@ def main():
     ap.add_argument("--previa", action="store_true", help="gera a folha de quadros, sem renderizar o vídeo")
     ap.add_argument("--grande", action="store_true", help="com --previa: 3 cenas por folha, em tamanho maior (pra olhar detalhes)")
     ap.add_argument("--cena", type=int, metavar="N", help="com --previa: 12 quadros seguidos só da cena N (pra conferir movimento: corrida, andar, fogo)")
+    ap.add_argument("--fisica", action="store_true", help="confere a física de todas as cenas (gente atravessando gente, andando de costas) sem renderizar")
     ap.add_argument("--out", type=Path, help="caminho do MP4 (padrão: ao lado do JSON)")
     ap.add_argument("--fps", type=int, default=30)
     args = ap.parse_args()
@@ -488,13 +490,20 @@ def main():
     for i, c in enumerate(sb["cenas"], 1):
         print(f"  {i:2d}  {c['t0']:6.2f}-{c['t1']:6.2f}  ({c['t1']-c['t0']:4.1f}s)  {c['fala']}")
 
-    W, H = (540, 960) if args.previa else (1080, 1920)
+    W, H = (540, 960) if args.previa or args.fisica else (1080, 1920)
     with sync_playwright() as p:
         br, pg = abrir_pagina(p, W, H)
         try:
             pg.evaluate("([s,c,w,h]) => init(s,c,w,h)", [sb, caps, W, H])
         except Exception as e:
             sys.exit(f"Erro no storyboard: {str(e).splitlines()[0]}")
+        if args.fisica:
+            prob = pg.evaluate("() => auditar()")
+            br.close()
+            for x in prob:
+                print("  física:", x)
+            print("física ok: ninguém atravessa ninguém" if not prob else f"{len(prob)} problema(s) de física")
+            sys.exit(1 if prob else 0)
         if args.previa:
             tempos = []
             for i, c in enumerate(sb["cenas"]):

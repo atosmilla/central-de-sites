@@ -130,6 +130,8 @@ O cenário `campo` é um estádio: marca do pênalti na origem, gol em z = -9 (g
 | `parquinho` | (externo) areia, escorregador, balanço, gangorra, gira-gira, cerca, árvores, bancos | centro, x de -3 a 3, z de -3 a 5 |
 | `cozinha` | azulejo, pia, fogão com panelas, coifa, armários, geladeira com ímãs, janela, mesa com cadeiras | quem cozinha em z ≈ -4,6; o meio fica livre |
 
+Multidão andando em lugar fechado (ou com `x`/`z`) passa **de lado**, cada fileira numa faixa e com um sentido: ninguém mostra as costas pra câmera nem cruza com quem vem do outro lado. Pra ela vir na direção da câmera ou ir embora, dê `"olha"` (graus) ou `"direcao_z": true`; `fugir` continua indo pra frente e pra trás.
+
 Multidão nesses lugares: dê `x` e `z` (ex.: `"x": [-6, 6], "z": [-5, -3]`) pra ninguém parar entre a câmera e o herói.
 
 ## Atores e ações

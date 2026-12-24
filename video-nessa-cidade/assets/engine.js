@@ -1366,6 +1366,12 @@ function build(i) {
     const rr = rng(77 + im * 13);
     const acao = m.acao || 'parado', anda = LOCO.has(acao), larg = m.largura || 5.5, postos = [];
     const vel = { andar: 2.2, andar_costas: 1.4, correr: 6, fugir: 5.4 }[acao] || 0, d = anda ? Math.min(Math.max(m.distancia ?? 0, vel * dur), dentro ? 6 : 40) : 0;
+    // em lugar fechado (ou com área dada), quem passeia anda de LADO, cada fileira na sua faixa e com um sentido:
+    // ninguém mostra as costas pra câmera e ninguém cruza com quem vem do outro lado
+    const lateral = anda && acao !== 'fugir' && typeof m.olha !== 'number' && !m.direcao_z && (m.x || m.z || dentro);
+    const nTot = m.n || 6, [lx0, lx1] = m.x || [-4, 4], [lz0, lz1] = m.z || [-4, 1];
+    const nl = Math.max(1, Math.min(nTot, Math.floor((lz1 - lz0) / 1.25) + 1)), nk = Math.ceil(nTot / nl), faixa = lx1 - lx0 + 2;
+    const ext = Math.max(1.2, Math.min(d, faixa - (nk - 1) * 1.5));
     const livre = (x, z) => !(lim.obst || []).some(b => b.r ? Math.hypot(x - b.x, z - b.z) < b.r + .35 : Math.abs(x - b.x) < b.hx + .6 && Math.abs(z - b.z) < b.hz + .6);
     for (let j = 0; j < (m.n || 6); j++) {
       let x, z, dir;
@@ -1379,6 +1385,15 @@ function build(i) {
         if (typeof m.olha === 'number' && anda) dir = Math.cos(m.olha * PI / 180) * (acao === 'andar_costas' ? -1 : 1) >= 0 ? 1 : -1;
         const perto = postos.some(p => Math.abs(p.x - x) < (anda ? 1.6 : 1.5) && (anda && p.dir !== dir || Math.abs(p.z - z) < 1.8));
         if (!perto && (anda || livre(x, z))) break;
+      }
+      if (lateral) {
+        const lane = j % nl, kk = j / nl | 0; dir = lane % 2 ? -1 : 1;
+        z = nl > 1 ? lerp(lz0, lz1, lane / (nl - 1)) : (lz0 + lz1) / 2;
+        const ini = dir > 0 ? lx0 - 1 + (nk - 1 - kk) * 1.5 + (lane % 3) * .35 : lx1 + 1 - (nk - 1 - kk) * 1.5 - (lane % 3) * .35;
+        postos.push({ x: ini, z, dir });
+        lista.push({ _def: { pele: PELES[rr() * 5 | 0], camisa: ROUPAS[rr() * 8 | 0], cabelo: ESTILOS[rr() * 7 | 0], ...(m.uniforme || {}) }, _multi: true,
+          pos: [ini, z], ate: [ini + ext * dir, z], acao, cara: m.cara || 'neutro', _fase: rr() * 3 });
+        continue;
       }
       const cruza = anda && lim.cruza && acao !== 'fugir' && j % 3 < 2; if (cruza) { dir = j % 2 ? 1 : -1; x = ((j * .38 + .3) % 1 - .5) * (d + 1); z = lerp(...lim.cruza, ((j * .62) % 1)); }
       postos.push({ x, z, dir });
@@ -1458,6 +1473,17 @@ function separa(atores, lim, objs) {
       if (lim.dentro && lim.x) n = Math.min(n, c[0] - VOLTA - lim.x[0], lim.x[1] - c[0] - VOLTA, c[1] - VOLTA - lim.z[0]);
       if (n > nota + 1e-6) { nota = n; best = c; } }
     o.vc = best; }
+  const andam = atores.filter(o => o.anda && !o.volta && fixo(o));   // dois andando: se os caminhos se encontram, o figurante se afasta de lado
+  const minD = (A, B) => { let mn = 1e9; for (let s = 0; s <= 24; s++) { const k = s / 24; mn = Math.min(mn, Math.hypot(lerp(A.p0[0], A.p1[0], k) - lerp(B.p0[0], B.p1[0], k), lerp(A.p0[1], A.p1[1], k) - lerp(B.p0[1], B.p1[1], k))); } return mn; };
+  for (let n = 0; n < 6; n++) for (let i = 0; i < andam.length; i++) for (let j = i + 1; j < andam.length; j++) {
+    let A = andam[i], B = andam[j]; if (A.a.junto || B.a.junto) continue;
+    const m = raio(A) + raio(B) + .1, mn = minD(A, B); if (mn >= m) continue;
+    if (!B.a._multi && A.a._multi) [A, B] = [B, A]; if (!B.a._multi) continue;   // só figurante cede
+    const L = Math.hypot(B.p1[0] - B.p0[0], B.p1[1] - B.p0[1]) || 1, nx = -(B.p1[1] - B.p0[1]) / L, nz = (B.p1[0] - B.p0[0]) / L;
+    const mA = [(A.p0[0] + A.p1[0]) / 2, (A.p0[1] + A.p1[1]) / 2], mB = [(B.p0[0] + B.p1[0]) / 2, (B.p0[1] + B.p1[1]) / 2];
+    const sg = ((mB[0] - mA[0]) * nx + (mB[1] - mA[1]) * nz) >= 0 ? 1 : -1, pass = m - mn + .15;
+    for (const p of [B.p0, B.p1]) { p[0] += nx * sg * pass; p[1] += nz * sg * pass; }
+    if (minD(A, B) < m) { const vx = (B.p1[0] - B.p0[0]), vz = (B.p1[1] - B.p0[1]); B.p1 = [B.p0[0] + vx * .5, B.p0[1] + vz * .5]; B.dist = Math.hypot(vx, vz) * .5; } }
   for (const o of atores) {                        // quem anda até alguém para na frente dele; quem passa, contorna
     if (!o.anda || !fixo(o)) continue;
     for (const q of fx) {
@@ -1713,6 +1739,32 @@ window.init = async (sb, legendas, w, h) => {
   for (let i = 0; i < SB.cenas.length; i++) { const L = build(i); for (const o of L.atores) poseAtor(L, o, 0, 0); live = L; posCamera(L, 0, 0, 1);
     for (const [, cm] of SB.cenas[i]._cortes || []) try { posCamera(L, 0, 0, 1, cm); } catch (e) { throw new Error(`cena ${i + 1}, cortes: ${e.message}`); } }
   cur = -1; live = null; return true;
+};
+/* auditoria de física: gente atravessando gente, andando de costas, deslizando */
+window.auditar = () => {
+  const out = [];
+  for (let i = 0; i < SB.cenas.length; i++) {
+    const L = build(i), s = SB.cenas[i], dur = s.t1 - s.t0, n = Math.max(24, Math.round(dur * 30));
+    const ok = o => o.rig.kind === 'pessoa' && !o.alt0 && !o.alt1 && !o.a.livre && !['sentar', 'deitar', 'dormir', 'surgir', 'levado', 'flutuar'].includes(o.acao) && !o.naCama;
+    const ps = L.atores.filter(ok), r = o => .56 * (o.rig.esc || 1), visto = new Set();
+    let prev = null;
+    for (let f = 0; f <= n; f++) {
+      const k = f / n; for (const o of L.atores) poseAtor(L, o, k * dur, k);
+      const pos = ps.map(o => [o.rig.root.position.x, o.rig.root.position.z, o.rig.root.rotation.y]);
+      for (let a = 0; a < ps.length; a++) for (let b = a + 1; b < ps.length; b++) {
+        if (ps[a].a.junto || ps[b].a.junto) continue;
+        const d = Math.hypot(pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]), m = (r(ps[a]) + r(ps[b])) * .85;
+        if (d < m) { const key = 'x' + a + ',' + b; if (!visto.has(key)) { visto.add(key); out.push(`cena ${i + 1}: ${ps[a].a.quem || 'figurante ' + a} atravessa ${ps[b].a.quem || 'figurante ' + b} (${d.toFixed(2)} m, k=${k.toFixed(2)})`); } } }
+      if (prev) for (let a = 0; a < ps.length; a++) {
+        const o = ps[a], vx = pos[a][0] - prev[a][0], vz = pos[a][1] - prev[a][1], v = Math.hypot(vx, vz) * n / dur;
+        if (v < .4) continue;
+        let dif = Math.abs(Math.atan2(Math.sin(Math.atan2(vx, vz) - pos[a][2]), Math.cos(Math.atan2(vx, vz) - pos[a][2])));
+        const costas = o.acao === 'andar_costas';
+        if ((costas ? PI - dif : dif) > 1.6) { const key = 'c' + a; if (!visto.has(key)) { visto.add(key); out.push(`cena ${i + 1}: ${o.a.quem || 'figurante ' + a} anda ${costas ? 'de frente (era de costas)' : 'de costas'} (k=${k.toFixed(2)})`); } }
+        if (!o.anda && !o.volta) { const key = 'd' + a; if (!visto.has(key)) { visto.add(key); out.push(`cena ${i + 1}: ${o.a.quem || 'figurante ' + a} desliza sem dar passo (${v.toFixed(1)} m/s)`); } } }
+      prev = pos; }
+  }
+  cur = -1; live = null; return out;
 };
 window.frameAt = (t, q) => { renderAt(t); return out.toDataURL('image/jpeg', q || .9).slice(23); };
 window.sheet = (tempos, cols, tw = 270, th = 480) => {

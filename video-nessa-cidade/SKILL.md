@@ -58,6 +58,8 @@ Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva 
 - o plano do twist: é o mais forte do vídeo? Se não, refaça só ele
 - **os 3 primeiros segundos** (rode `--cena 1` e `--cena 2`): o primeiro quadro já mostra a coisa absurda? Tem corte antes de 2 s? Tem som na palavra-chave? Ninguém com a cabeça cortada nos cortes automáticos (se tiver, ponha `cortes` na cena e escolha os planos)
 
+Rode também `--fisica` (uns 5 segundos, sem render): confere todas as cenas quadro a quadro e lista quem atravessa outra pessoa, quem anda de costas e quem desliza sem dar passo. Corrija até sair `física ok`.
+
 O script também imprime `aviso:` quando percebe os três primeiros problemas sozinho. Trate cada aviso: corrija, ou tenha um motivo pra deixar.
 
 Corrija o JSON e rode a prévia de novo. Uma ou duas voltas costumam bastar.
