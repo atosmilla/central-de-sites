@@ -21,7 +21,7 @@ Se ele mandar o link de um vídeo de referência, assista e extraia a regra, o r
 
 Leia [references/roteiro.md](references/roteiro.md) inteiro. Ele tem a fórmula dos 7 tempos, os tipos de twist e o teste de qualidade. É a etapa que decide se o vídeo presta, gaste seu esforço aqui: 6 premissas com twist, escolha a melhor, escreva, passe pelos 6 testes do fim do guia.
 
-O público é de 7 a 10 anos: as seções 10 (gancho nos 2 primeiros segundos, absurdo que cresce, o que não pode) e 11 (variar o lugar) valem pra todo vídeo. Antes de escolher o lugar, olhe os últimos roteiros da pasta do canal, se houver, e não repita o lugar principal dos 3 últimos.
+O público é de 7 a 10 anos: as seções 10 (gancho nos 3 primeiros segundos, absurdo que cresce, o que não pode) e 11 (variar o lugar) valem pra todo vídeo. Antes de escolher o lugar, olhe os últimos roteiros da pasta do canal, se houver, e não repita o lugar principal dos 3 últimos.
 
 Pedido de inscrição, curtida ou compartilhamento só entra quando o usuário pedir (seção 12). Sem pedido, o vídeo termina no twist.
 
@@ -56,6 +56,7 @@ Leva uns 10 segundos: gera a voz, imprime a duração real de cada cena e salva 
 - duas cenas seguidas quase iguais
 - cena com mais de 4 s na lista de tempos (divida)
 - o plano do twist: é o mais forte do vídeo? Se não, refaça só ele
+- **os 3 primeiros segundos** (rode `--cena 1` e `--cena 2`): o primeiro quadro já mostra a coisa absurda? Tem corte antes de 2 s? Tem som na palavra-chave? Ninguém com a cabeça cortada nos cortes automáticos (se tiver, ponha `cortes` na cena e escolha os planos)
 
 O script também imprime `aviso:` quando percebe os três primeiros problemas sozinho. Trate cada aviso: corrija, ou tenha um motivo pra deixar.
 
@@ -92,6 +93,7 @@ Postar o vídeo em qualquer rede é outra ação: só se o usuário pedir.
 | "em inglês" | roteiro em inglês + uma voz `en-US-*` (ex.: `en-US-AndrewNeural`) |
 | "faz uma série de 5" | 5 premissas com tipos de twist diferentes; um JSON e um MP4 por história |
 | "pede inscrito / like / pra seguir" | `"cta"` na raiz (só quando ele pedir; seção 12 do roteiro, "Pedido de inscrição no fim" no storyboard) |
+| "começo mais forte / mais cortes / mais efeitos" | cena 1 menor (até 7 palavras), `cortes` nas cenas compridas, `sfx` com `palavra`, `titulo_gancho`, `efeito: glitch` no twist (seção "Os 3 primeiros segundos" do storyboard) |
 | "tá tudo no mesmo lugar / repetitivo" | outro `cenario` (mercado, shopping, igreja, hospital, lanchonete...) ou `"variante"` 1 a 4 na cena |
 | "quero um monstro/objeto que não existe" | seção "Quando falta alguma coisa no motor" do guia de storyboard |
 

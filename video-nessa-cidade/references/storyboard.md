@@ -7,6 +7,7 @@ Um exemplo completo e testado: [../exemplos/boa-noite-lua.json](../exemplos/boa-
 ## Índice
 - Raiz · Personagens · Cena · Atores e ações · Câmera · Multidão, objetos, luzes · Objetos prontos
 - Direção: que plano usar em que momento
+- Os 3 primeiros segundos (gancho, cortes rápidos, efeitos sonoros)
 - Armadilhas
 - Quando falta alguma coisa no motor
 
@@ -33,6 +34,9 @@ Um exemplo completo e testado: [../exemplos/boa-noite-lua.json](../exemplos/boa-
 | `musica` | `misterio`, `terror`, `emocional`, `leve`, `nenhuma`, ou o caminho de um mp3/wav (relativo ao JSON). |
 | `cauda` | Segundos depois da última palavra. Curto de propósito (com `cta`, o padrão sobe pra 1,6). |
 | `mundo` | `1` a `4`: troca a versão de todos os cenários do vídeo (cores, papel de parede, casas, lojas). Uma `variante` na cena vale mais que o `mundo`. |
+| `gancho` | Ligado por padrão. Nos 3 primeiros segundos: cortes automáticos a cada ~0,8 s com `soco`, tremida curta, legenda maior e amarela e uma pancada (`impacto`) no primeiro quadro. `false` desliga. |
+| `titulo_gancho` | Frase curta que entra como carimbo no topo e fica de 0 a 3 s: `"VOCÊ AGUENTARIA?"`, `"PARTE 1"`, `"NÃO TENTE ISSO"`. Até 4 palavras. Opcional. |
+| `sfx_auto` | Ligado por padrão: um "fuuu" curto (`swish`) em cada corte, e som pros efeitos de tela (`flash` e `tremer` ganham `impacto`, `glitch` ganha `glitch`). `false` desliga. Cena com `sfx` no começo não ganha o automático. |
 | `cta` | Só quando o usuário pedir. `"inscrever"`, `"curtir"`, `"compartilhar"`, `"seguir"`, `"comentar"` ou `{"texto": "...", "cor": "#ff1f3d", "segundos": 2.4}`. Ver "Pedido de inscrição no fim". |
 
 ## Personagens
@@ -61,7 +65,7 @@ O boneco tem o visual do Roblox (cabeça de bordas redondas, tronco e membros ar
 - `idade`: `crianca`, `idoso` (curvado, grisalho), ou omita pra adulto.
 - `cabelo`: `curto`, `bagunca` (mechas soltas, o cabelo do Roblox), `topete`, `longo`, `espetado`, `coque`, `rabo`, `bone` (com `cor_bone`), `careca`.
 - `jaqueta` (cor): colete/jaqueta por cima da camisa, que aparece só numa faixa no meio do peito. `estampa`: desenho no peito (`estrela`, `coracao`, `raio`, `caveira`, `bola`) na cor de `cor_estampa`. `sapato`: cor do tênis (padrão branco).
-- `acessorios`: `oculos`, `bigode`, `barba`, `chapeu` (`cor_chapeu`), `coroa`, `bengala`, `lanterna`, `mochila` (`cor_mochila`), `avental`, `nuvem` (nuvem chovendo só em cima da pessoa, anda junto com ela) e `relogio` (no pulso esquerdo).
+- `acessorios`: `oculos`, `bigode`, `barba`, `chapeu` (`cor_chapeu`), `coroa`, `bengala`, `lanterna`, `mochila` (`cor_mochila`), `avental`, `nuvem` (nuvem chovendo só em cima da pessoa, anda junto com ela) `casaco` (comprido, até o tornozelo, `cor_casaco`; use com `manga_longa` e `camisa` da mesma cor), `brocolis` (copa verde na cabeça, `cor_copa`; com pele e roupa verdes vira um brócolis vivo) e `relogio` (no pulso esquerdo).
 - Campos do relógio de pulso: `relogio_texto` (`"00:07"`), ou `relogio_conta: [10, 4]` (segundos, corre de um valor ao outro durante a cena), ou `relogio_ponteiro: true`; `cor_relogio`, `cor_visor`. Mostre com `acao: ver_relogio` e depois um close com `plano: pulso`.
 
 Não-humanos:
@@ -108,10 +112,11 @@ O cenário `campo` é um estádio: marca do pênalti na origem, gol em z = -9 (g
 | `cenario` | `cidade` (avenida de lojas com letreiros, toldos, carros, árvores, faixa de pedestre em z=0), `rua_casas` (bairro de casas com cerca, carro na garagem e árvores), `praca` (fonte, canteiros, parquinho, bancos), `floresta` (trilha, pinheiros, cogumelos, pedras; vaga-lumes à noite), `praia` (mar, píer, barcos, guarda-sóis, castelo de areia), `quarto` (cama, janela com cortina, mesa com computador, estante, tapete, brinquedos), `sala` (sofá, TV, estante, mesa de jantar, quadros, tapete), `escola` (lousa escrita, carteiras com corredor central, mural, mapa), `mercado`, `igreja`, `shopping`, `hospital`, `lanchonete`, `parquinho`, `cozinha` (tabela abaixo), `vazio` |
 | `hora` | `dia`, `tarde`, `amanhecer`, `noite` |
 | `clima` | `chuva`, `neve`, `neblina`, ou omita |
-| `efeito` | `tremer` (impacto), `flash`, `vermelho` (perigo), `pb` (flashback), `escurecer` (some no preto), ou omita |
+| `efeito` | `tremer` (impacto), `flash`, `vermelho` (perigo), `pb` (flashback), `escurecer` (some no preto), `glitch` (tela picotada: plot twist, "pera aí"), ou omita |
+| `cortes` | Corte rápido sem dividir a fala: a cena troca de câmera várias vezes. Lista de câmeras, cada uma por cima da `camera` da cena: `[{"plano": "medio"}, {"plano": "rosto", "mov": "soco"}, {"plano": "baixo", "em": 1.4}]`. Sem `em`, divide a cena em partes iguais. Bom pra frase longa que não dá pra quebrar, reação em sequência e a cena antes do twist. |
 | `apagado` | `true` apaga janelas e postes; em ambiente interno, escurece o cômodo |
 | `variante` | `0` (padrão) a `4`: outra versão do mesmo cenário. Quarto rosa, verde, amarelo ou roxo; sala azul, salmão, verde ou lilás; escola de outra cor; na rua, na cidade e na praça, outras casas, lojas e cores. Use pra não repetir o mesmo cômodo de vídeo em vídeo. Sem `variante`, os roteiros antigos ficam iguais. |
-| `sfx` | toca no início da cena: `boom` (revelação), `susto` (aparição), `suspense` (subida de 2 s antes de algo), `batida` (coração), `whoosh` (movimento), `sino` (abertura, magia) |
+| `sfx` | Lista de sons. Um nome toca no começo da cena; um objeto escolhe a hora: `{"nome": "boing", "palavra": "voando"}` toca quando a voz fala a palavra (vale o começo da palavra), `{"nome": "pop", "em": 1.2}` toca 1,2 s depois do começo da cena, `"vol": 0.6` abaixa. Sons: `impacto` (pancada seca), `boom` (revelação grande), `whoosh` e `swish` (movimento, corte), `pop` (algo aparece), `boing` (pulo, coisa engraçada), `ding` (ideia, acerto), `arranhao` (disco riscado: "pera aí..."), `zap` (magia, choque), `glitch` (algo errado), `tictac` (tempo acabando), `riser` (subida de 2,5 s que prepara algo), `susto` (aparição), `suspense` (subida de 2 s), `batida` (coração), `sino` (abertura, magia) |
 
 **Lugares novos** (todos cheios, com móveis sólidos e o centro livre pros atores; à noite acendem lustre, velas ou luminárias):
 
@@ -222,6 +227,7 @@ Detalhados e, quando faz sentido, animados. Todos aceitam `pos` (a base), `id`, 
 | `cadeira`, `cama`, `porta` (`tranca: true`), `espelho` | móveis avulsos |
 | `nuvem` | `chuva: true` com `queda` = altura até o chão; `tam: [largura]`. Pra seguir alguém, use o acessório `nuvem`. |
 | `carta`, `papel`, `livro`, `celular` | aceitam `texto`; em `papel` e `celular`, uma barra vertical quebra a linha |
+| `brocolis`, `prato` (2 de diâmetro, `escala` 2.9 = prato gigante), `leite`, `controle` (videogame), `carrinho` (de mercado, cheio) | comida e objetos do dia a dia; quase todos servem em `segura` |
 | `bolo` (`velas`, `apagadas`), `vela` (`apagadas`), `presente` (`cor_laco`) | festa |
 
 ```json
@@ -242,6 +248,17 @@ Luz pontual. À noite, um personagem importante quase sempre precisa de uma, na 
 | Ficha caindo em alguém | `rosto` com `cara_depois`, `sfx: suspense` |
 | A frase antes do twist | planos cada vez mais curtos e mais fechados |
 | O twist | o plano mais forte do vídeo, `susto` + `boom`. Mostre a prova, não a pessoa explicando. |
+
+## Os 3 primeiros segundos
+
+Quem rola o feed decide em 1 a 2 segundos se fica. O motor já ajuda sozinho (`gancho` ligado: cortes a cada ~0,8 s, tremida, legenda amarela grande, `impacto` no primeiro quadro, `swish` em cada corte), mas o roteiro precisa entregar:
+
+- **Cena 1 com no máximo 6 ou 7 palavras** (~2 s). Corte a primeira frase no meio: "Nessa cidade, quem arrota" / "sai voando." Os 3 primeiros segundos pedem pelo menos 2 cenas de lugar ou plano diferentes.
+- **O primeiro quadro já é a coisa absurda**, não a cidade vazia nem gente parada. Ator fazendo a ação, com `cara` forte (`choque`, `rindo`, `medo`), plano `perto` ou `medio`. Esse quadro também é a capa que aparece no feed.
+- **Um som em cada coisa que acontece**: `sfx` na palavra-chave (`{"nome": "boing", "palavra": "voando"}`), `pop` quando um objeto aparece, `arranhao` ou `glitch` na virada.
+- `titulo_gancho` quando a história tiver uma pergunta ou um desafio ("VOCÊ AGUENTARIA?", "QUAL VOCÊ ESCOLHE?"). Não repita a fala.
+
+Depois dos 3 primeiros segundos, mantenha o ritmo: corte a cada ~2 s, `cortes` nas frases compridas, um som a cada 3 ou 4 cenas além do automático. Não ponha som em toda cena: o som marca o que importa.
 
 ## Armadilhas
 

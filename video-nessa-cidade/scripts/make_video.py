@@ -107,6 +107,22 @@ def checar(sb):
             avisos.append('a narração não abre com "Nessa cidade / Nesse mundo". Ok se foi de propósito.')
         if len(cenas) < total / 11:
             avisos.append(f"só {len(cenas)} cenas para {total} palavras. O formato pede um corte a cada ~6-9 palavras.")
+    for i, c in enumerate(cenas, 1):
+        for x in c.get("sfx") or []:
+            nome = x if isinstance(x, str) else (x or {}).get("nome")
+            if nome not in SFX_NOMES:
+                erros.append(f'cena {i}: sfx "{nome}" não existe. Use: {", ".join(SFX_NOMES)}.')
+    if cenas and sb.get("gancho", True):
+        n1 = len((cenas[0].get("fala") or "").split())
+        if n1 > 7:
+            avisos.append(f"gancho: a cena 1 tem {n1} palavras (~{n1/3.1:.1f}s). Mostre o absurdo já na cena 1 e corte antes de 2 s (até 6-7 palavras).")
+        acc, k = 0, 0
+        for c in cenas:
+            if acc >= 9:
+                break
+            acc += len((c.get("fala") or "").split()); k += 1
+        if k < 2 and not cenas[0].get("cortes"):
+            avisos.append("gancho: os 3 primeiros segundos ficam numa cena só. Divida a 1a frase em 2 cenas (lugares ou planos diferentes).")
     avisos += direcao(sb)
     print(f"{total} palavras, {len(cenas)} cenas, duração estimada ~{total/3.1:.0f}s")
     for a in avisos:
@@ -198,6 +214,7 @@ def alinhar(sb, words, dur_audio):
     for i, c in enumerate(sb["cenas"]):
         c["t0"] = starts[i]
         c["t1"] = starts[i + 1] if i + 1 < len(starts) else fim
+        c["_palavras"] = [[norm(w), times[k][0]] for k, (w, ci) in enumerate(toks) if ci == i]
     caps, cur = [], []
     def fecha():
         if cur:
@@ -219,6 +236,42 @@ def alinhar(sb, words, dur_audio):
     if caps:
         caps[-1]["t1"] = fim
     return fim, caps
+
+
+VARIA_GANCHO = [{}, {"z": 1.55, "l": 18}, {"z": .82, "l": -24}, {"z": 1.3, "l": -8}]
+VARIA_PERTO = [{}, {"z": .6, "l": 18}, {"z": 1.1, "l": -22}, {"z": .78, "l": -8}]   # plano já fechado: o corte abre, não fecha mais
+
+
+def planejar_cortes(sb):
+    """Cortes rápidos dentro da cena. Com "cortes" na cena, usa o que o autor pediu. Com o gancho ligado
+    (padrão), as cenas dos 3 primeiros segundos trocam de enquadramento a cada ~0,8 s, com soco de câmera."""
+    gancho = sb.get("gancho", True)
+    sb["_gancho"] = bool(gancho)
+    for c in sb["cenas"]:
+        base, dur, lst = dict(c.get("camera") or {}), c["t1"] - c["t0"], c.get("cortes")
+        sub = []
+        if lst:
+            for j, q in enumerate(lst):
+                q = q if isinstance(q, dict) else {"plano": q}
+                sub.append([float(q.get("em", j * dur / len(lst))), {**base, **{k: v for k, v in q.items() if k != "em"}}])
+        elif gancho and c["t0"] < 2.6 and dur > 1.2:
+            zona = min(dur, 3.2 - c["t0"])
+            n = max(1, round(zona / .8))
+            if n > 1:
+                gira = base.get("plano") not in ("costas", "ombro", "pulso") and not (isinstance(base.get("alvo"), list) and base.get("plano") == "aberto")
+                for j in range(n):
+                    v, cam = (VARIA_PERTO if base.get("plano") in ("perto", "rosto", "pulso", "pes") else VARIA_GANCHO)[j % 4], dict(base, mov="soco")
+                    if v:
+                        cam["zoom"] = round((base.get("zoom") or 1) * v["z"], 3)
+                        if gira:
+                            cam["lado"] = (base.get("lado") or 0) + v["l"]
+                    sub.append([j * zona / n, cam])
+                if dur - zona > .5:
+                    sub.append([zona, base])
+        if sub:
+            sub.sort(key=lambda x: x[0])
+            sub[0][0] = 0.0
+            c["_cortes"] = sub
 
 
 # ---------------------------------------------------------------- áudio
@@ -261,8 +314,12 @@ def trilha(clima, dur, np):
     return buf
 
 
-def sfx(nome, np):
-    r = np.random.default_rng(3)
+SFX_NOMES = ["boom", "whoosh", "swish", "impacto", "pop", "boing", "riser", "arranhao", "ding", "tictac", "zap", "glitch",
+             "suspense", "batida", "susto", "sino"]
+
+
+def sfx(nome, np, var=0):
+    r = np.random.default_rng(3 + var)
     def t(d): return np.arange(int(d * SR)) / SR
     if nome == "boom":
         x = t(1.6); return ((np.sin(2 * np.pi * (38 + 50 * np.exp(-x * 8)) * x) * np.exp(-x * 2.6)) * .75).astype(np.float32)
@@ -283,7 +340,41 @@ def sfx(nome, np):
     if nome == "sino":
         x = t(2.5); y = sum(a * np.sin(2 * np.pi * f * x) for f, a in ((523, 1), (1046, .5), (1570, .25)))
         return (y * np.exp(-x * 2) * .16).astype(np.float32)
-    raise SystemExit(f'sfx "{nome}" não existe (use: boom, whoosh, suspense, batida, susto, sino)')
+    if nome == "swish":      # whoosh curto, pros cortes (var muda o timbre pra não ficar repetitivo)
+        d = .32; x = t(d); n = np.convolve(r.standard_normal(len(x)), np.ones(10 + var % 4 * 6) / (10 + var % 4 * 6), "same")
+        return (n * np.sin(np.pi * x / d) ** 3 * 1.1).astype(np.float32)
+    if nome == "impacto":    # pancada seca: grave + estalo
+        x = t(.7); g = np.sin(2 * np.pi * (45 + 120 * np.exp(-x * 30)) * x) * np.exp(-x * 7)
+        n = r.standard_normal(len(x)) * np.exp(-x * 40) * .5
+        return ((g + n) * .9).astype(np.float32)
+    if nome == "pop":
+        x = t(.12); f = 900 * np.exp(-x * 22) + 180
+        return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 30) * .8).astype(np.float32)
+    if nome == "boing":
+        x = t(.7); f = 180 + 120 * x / .7 + 60 * np.sin(2 * np.pi * 14 * x) * np.exp(-x * 3)
+        return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 4) * .6).astype(np.float32)
+    if nome == "riser":      # subida que cria expectativa (termina 2,5 s depois)
+        x = t(2.5); f = 180 + 1100 * (x / 2.5) ** 2; n = np.convolve(r.standard_normal(len(x)), np.ones(6) / 6, "same")
+        return ((np.sin(2 * np.pi * np.cumsum(f) / SR) * .5 + n * .5) * (x / 2.5) ** 2.5 * .45).astype(np.float32)
+    if nome == "arranhao":   # disco riscado: o clássico do "pera aí..."
+        x = t(.5); f = 300 + 1500 * np.abs(np.sin(2 * np.pi * 3 * x)); n = r.standard_normal(len(x))
+        y = np.sin(2 * np.pi * np.cumsum(f) / SR) * .4 + np.convolve(n, np.ones(5) / 5, "same") * .6
+        return (y * np.minimum(x / .01, 1) * np.minimum((.5 - x) / .08, 1) * .6).astype(np.float32)
+    if nome == "ding":
+        x = t(1.0); y = np.sin(2 * np.pi * 1318 * x) + .4 * np.sin(2 * np.pi * 2637 * x)
+        return (y * np.exp(-x * 4) * .3).astype(np.float32)
+    if nome == "tictac":
+        b = np.zeros(int(2.0 * SR), np.float32)
+        for j in range(4):
+            x = t(.04); add(b, (np.sin(2 * np.pi * (2400 if j % 2 else 1800) * x) * np.exp(-x * 120) * .5).astype(np.float32), j * .5)
+        return b
+    if nome == "zap":
+        x = t(.28); f = 1600 * np.exp(-x * 9) + 90
+        return (np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-x * 7) * .22).astype(np.float32)
+    if nome == "glitch":
+        x = t(.45); n = np.round(r.standard_normal(len(x)) * 3) / 3; gate = (np.floor(x * 40) % 3 != 1)
+        return (n * gate * np.exp(-x * 4) * .3).astype(np.float32)
+    raise SystemExit(f'sfx "{nome}" não existe (use: {", ".join(SFX_NOMES)})')
 
 
 def mixar(sb, mp3, fim, work, base):
@@ -307,9 +398,35 @@ def mixar(sb, mp3, fim, work, base):
         f = min(int(.8 * SR), n // 4)
         bg[:f] *= np.linspace(0, 1, f); bg[-f:] *= np.linspace(1, 0, f)
         mix += bg[:n]
-    for c in sb["cenas"]:
-        for nome in c.get("sfx", []):
-            add(mix, sfx(nome, np) * .5, c["t0"])
+    def toca(nome, t, vol, var=0):
+        add(mix, sfx(nome, np, var) * vol, max(0.0, t))
+    no_corte = set()              # cenas que já têm som no instante do corte
+    for i, c in enumerate(sb["cenas"]):
+        for x in c.get("sfx") or []:
+            q = {"nome": x} if isinstance(x, str) else x
+            t = c["t0"]
+            if q.get("palavra"):
+                alvo = norm(q["palavra"])
+                hit = next((tw for w, tw in c.get("_palavras", []) if w == alvo or w.startswith(alvo)), None)
+                if hit is None:
+                    print(f'  aviso: cena {i+1}: sfx na palavra "{q["palavra"]}", que não está na fala dessa cena (toquei no começo da cena)')
+                t = hit if hit is not None else t
+            elif "em" in q:
+                t += float(q["em"])
+            else:
+                no_corte.add(i)
+            toca(q["nome"], t, .5 * float(q.get("vol", 1)))
+    if sb.get("sfx_auto", True):  # um "fuuu" em cada corte e um som pros efeitos de tela
+        for i, c in enumerate(sb["cenas"]):
+            if i and i not in no_corte:
+                toca("swish", c["t0"] - .13, .3, i)
+            for j, (em, _) in enumerate(c.get("_cortes", [])[1:], 1):
+                toca("swish", c["t0"] + em - .13, .26, i * 7 + j)
+            ef = {"flash": "impacto", "tremer": "impacto", "glitch": "glitch"}.get(c.get("efeito"))
+            if ef and i not in no_corte:
+                toca(ef, c["t0"], .45)
+    if sb.get("_gancho") and 0 not in no_corte:
+        toca("impacto", 0.0, .5)   # primeiro quadro já com pancada
     mix = np.clip(mix, -.99, .99)
     wav = work / "mix.wav"
     with wave.open(str(wav), "wb") as w:
@@ -366,6 +483,7 @@ def main():
     mp3, words = narrar(sb, work)
     dur_voz = len(decode(mp3)) / SR
     fim, caps = alinhar(sb, words, dur_voz)
+    planejar_cortes(sb)
     print(f"narração: {dur_voz:.1f}s  |  vídeo: {fim:.1f}s  |  {len(caps)} legendas")
     for i, c in enumerate(sb["cenas"], 1):
         print(f"  {i:2d}  {c['t0']:6.2f}-{c['t1']:6.2f}  ({c['t1']-c['t0']:4.1f}s)  {c['fala']}")

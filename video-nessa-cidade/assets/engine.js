@@ -3,7 +3,7 @@
  * Recebe o storyboard já com tempos (scene.t0, scene.t1) e as legendas já com tempos. */
 (() => {
 const T = THREE, PI = Math.PI;
-let W, H, SB, caps, renderer, out, ctx, scene, camera, cur = -1, live = null;
+let W, H, SB, caps, renderer, out, ctx, scene, camera, cur = -1, live = null, TABS = 0;
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -169,6 +169,9 @@ function makePessoa(d, expr) {
   if (acc.includes('chapeu')) { head.add(cyl(.66, .66, .06, d.cor_chapeu || '#5b3a1e', 0, .86, 0, 28)); head.add(cyl(.4, .43, .38, d.cor_chapeu || '#5b3a1e', 0, 1.06, 0, 28)); }
   if (acc.includes('coroa')) { head.add(cyl(.44, .42, .24, '#f5c518', 0, .98, 0, 28)); for (let i = 0; i < 6; i++) head.add(cyl(0, .1, .24, '#f5c518', Math.cos(i) * .38, 1.21, Math.sin(i) * .38, 4)); }
   if (acc.includes('mochila')) up.add(rbox(.78, .82, .38, .12, d.cor_mochila || '#f59e0b', 0, .52, -.44));
+  if (acc.includes('casaco')) { const c = d.cor_casaco || '#8a6a45', e = escuro(c, .72); body.add(cyl(.56, .8, 1.78, c, 0, 1.05, 0, 28), cyl(.81, .81, .07, e, 0, .2, 0, 28), cyl(.3, .56, .14, c, 0, 1.98, 0, 28));   // casaco comprido, até o tornozelo
+    for (let i = 0; i < 4; i++) body.add(ball(.06, '#1c120a', 0, .5 + i * .4, .78 - i * .055)); body.add(rbox(.05, 1.7, .05, .02, e, .09, 1.05, .69)); body.children[body.children.length - 1].rotation.x = -.135; }
+  if (acc.includes('brocolis')) { const v = d.cor_copa || '#2f8f3a', v2 = tom(v, '#ffffff', .1); head.add(ball(.46, v, 0, 1.02, -.02)); for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI; head.add(ball(.29, i % 2 ? v : v2, Math.sin(a) * .47, .92 + (i % 3) * .05, Math.cos(a) * .4 - .06)); } for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI + .3; head.add(ball(.25, i % 2 ? v2 : v, Math.sin(a) * .27, 1.32, Math.cos(a) * .27 - .04)); } }
   if (acc.includes('avental')) up.add(rbox(.8, .95, .06, .03, '#f8fafc', 0, .42, .28));
   // braço: manga + cotovelo + antebraço + mão em C
   const limb = (x, longa, c1) => { const p = new T.Group(), e = new T.Group(); p.position.set(x, .92, 0); e.position.y = -.42;
@@ -1197,6 +1200,13 @@ const roda = (n, f) => { for (let i = 0; i < n; i++) f(i, i / n * 2 * PI); };
 
 /* objetos prontos: "forma" no storyboard. Origem na base, no centro. */
 const PROPS = {
+  controle(o) { const g = new T.Group(), c = o.cor || '#1f2937'; g.add(rbox(1.7, .85, .3, .12, c, 0, .85, 0)); for (const s of [-1, 1]) { const p = rbox(.5, .85, .32, .14, c, s * .68, .45, 0); p.rotation.z = s * .25; g.add(p, ball(.15, '#6b7280', s * .28, .72, .17)); }   // controle de videogame, 1,3 de altura
+    g.add(rbox(.36, .12, .06, .02, '#e5e7eb', -.55, 1.0, .16), rbox(.12, .36, .06, .02, '#e5e7eb', -.55, 1.0, .16)); [[0, .13, '#facc15'], [.13, 0, '#ef4444'], [0, -.13, '#22c55e'], [-.13, 0, '#3b82f6']].forEach(([x, y, k]) => g.add(ball(.07, k, .55 + x, 1.0 + y, .16))); return g; },
+  carrinho: o => carrinhoMercN(o.cor || '#dc2626', rng(5)),   // carrinho de compras cheio, 2,4 de altura
+  brocolis(o) { const g = new T.Group(), v = o.cor || '#2f8f3a', v2 = tom(v, '#ffffff', .1), t = '#a3cf62'; g.add(cyl(.16, .13, .55, t, 0, .27, 0, 12)); for (const s of [-1, 1]) { const b = cyl(.08, .09, .35, t, s * .18, .5, 0, 8); b.rotation.z = -s * .7; g.add(b); }   // 1,1 de altura
+    g.add(ball(.3, v, 0, .8, 0)); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI; g.add(ball(.2, i % 2 ? v : v2, Math.sin(a) * .32, .72 + (i % 3) * .04, Math.cos(a) * .32)); } for (let i = 0; i < 4; i++) { const a = i / 4 * 2 * PI + .3; g.add(ball(.17, v2, Math.sin(a) * .17, .98, Math.cos(a) * .17)); } return g; },
+  prato(o) { const g = new T.Group(), c = o.cor || '#f8fafc'; g.add(cyl(1, .7, .12, c, 0, .06, 0, 48), cyl(.72, .72, .02, '#dbe4ee', 0, .125, 0, 48)); const a = new T.Mesh(new T.TorusGeometry(.93, .035, 8, 56), pm(o.cor_borda || '#3b82f6')); a.rotation.x = PI / 2; a.position.y = .125; g.add(a); return g; },   // 2 de diâmetro
+  leite(o) { const g = new T.Group(); g.add(rbox(.8, 1.2, .8, .03, '#f8fafc', 0, .6, 0), rbox(.82, .4, .82, .03, '#2563eb', 0, .25, 0)); const t = cyl(.02, .57, .42, '#e2e8f0', 0, 1.4, 0, 4); t.rotation.y = PI / 4; g.add(t, rbox(.8, .2, .1, .02, '#2563eb', 0, 1.62, 0)); for (const s of [0, PI]) { const d = placa('LEITE', '#f8fafc', '#1d4ed8', .74, .36, Math.sin(s) * .41, .85, Math.cos(s) * .41, s); g.add(d); } return g; },
   fonte: (o, n) => fonte(n),
   bola(o) {                                       // bola de futebol, gomos pretos; origem no chão
     const g = new T.Group(), q = new T.Group(), f = (1 + Math.sqrt(5)) / 2; q.add(ball(.5, '#ffffff', 0, 0, 0)); for (const a of [-1, 1]) for (const b of [-f, f]) for (const [x, y, z] of [[0, a, b], [a, b, 0], [b, 0, a]]) { const v = new T.Vector3(x, y, z).normalize(), m = new T.Mesh(new T.CircleGeometry(.17, 5), new T.MeshLambertMaterial({ color: '#15171c' })); m.position.copy(v.clone().multiplyScalar(.5)); m.lookAt(v.clone().multiplyScalar(2)); const c = new T.Mesh(new T.SphereGeometry(.505, 10, 6, 0, 2 * PI, 0, .33), new T.MeshLambertMaterial({ color: '#15171c' })); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v); q.add(c); }
@@ -1515,8 +1525,8 @@ const PLANOS = { // dist, altura da câmera e altura do ponto olhado (frações 
   dupla:   { d: 2.15, y: .95, l: .6, fov: 48 },
   pulso:   { d: .62, y: .12, l: 0, fov: 40 },    // close no relógio do braço esquerdo
 };
-function posCamera(L, t, k, dur) {
-  const c = L.s.camera || {}, P = PLANOS[c.plano || 'medio'];
+function posCamera(L, t, k, dur, cam, kc = k) {
+  const c = cam || L.s.camera || {}, P = PLANOS[c.plano || 'medio'];
   if (!P) throw new Error(`plano de câmera "${c.plano}" não existe`);
   let tx = 0, ty = 0, tz = 0, h = 2.75, ang = 0, mirado = false;
   const peca = typeof c.alvo === 'string' ? L.ids[c.alvo] : null;
@@ -1532,7 +1542,7 @@ function posCamera(L, t, k, dur) {
     const larg = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
     minD = (larg / 2 + 1.15) / (Math.tan(P.fov * PI / 360) * W / H);
   }
-  else if (peca) return camPeca(L, peca, c, t, k);
+  else if (peca) return camPeca(L, peca, c, t, kc);
   else if (Array.isArray(c.alvo)) { [tx, ty, tz] = c.alvo; mirado = ty > 0 && !['aberto', 'dupla'].includes(c.plano); }
   else if (alvo) {
     const R = alvo.rig.root.position;
@@ -1544,7 +1554,7 @@ function posCamera(L, t, k, dur) {
   }
   const lado = ((c.lado ?? P.lado ?? 0) * PI / 180) + ang;
   let d = Math.max(P.d * h, minD) * (c.zoom ? 1 / c.zoom : 1), y = P.y * h, az = lado, fov = P.fov;
-  const e = smooth(k);
+  const e = smooth(kc);
   switch (c.mov || 'aproxima') {
     case 'aproxima': d *= lerp(1.1, .92, e); break;
     case 'afasta': d *= lerp(.88, 1.2, e); break;
@@ -1567,7 +1577,7 @@ function posCamera(L, t, k, dur) {
   if (L.lim.teto) cy = Math.min(cy, L.lim.teto - .2);
   let ly = (longe ? Math.max(ty, 1.45) : ty + (mirado ? -.07 * d : P.l * h)) + (c.olhar_y || 0);
   cx += Math.sin(t * 1.3) * .012 * d; cy += Math.cos(t * 1.7) * .01 * d;   // respiro de câmera na mão
-  const fx = L.s.efeito === 'tremer' ? Math.exp(-t * 2.2) * .22 : 0;
+  const fx = (L.s.efeito === 'tremer' ? Math.exp(-t * 2.2) * .22 : 0) + (SB._gancho && TABS < .45 ? (.45 - TABS) * .14 : 0);
   cx += Math.sin(t * 61) * fx; cy += Math.cos(t * 53) * fx;
   camera.position.set(cx, Math.max(.15, cy), cz);
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -1604,18 +1614,40 @@ function particulas(clima, t) {
 }
 function legenda(t) {
   const c = caps.find(q => t >= q.t0 && t < q.t1); if (!c) return;
-  const pop = smooth((t - c.t0) / .09);
-  let size = W * .088;
+  const pop = smooth((t - c.t0) / .09), g = SB._gancho && c.t0 < 3;
+  let size = W * (g ? .1 : .088);
   ctx.save();
   ctx.font = `${size}px Lilita`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const txt = c.txt.toUpperCase(), w = ctx.measureText(txt).width;
   if (w > W * .84) { size *= W * .84 / w; ctx.font = `${size}px Lilita`; }
-  ctx.translate(W / 2, H * .625); const sc = lerp(.82, 1, pop); ctx.scale(sc, sc);
+  ctx.translate(W / 2, H * .625); const sc = g ? lerp(.55, 1, pop) + .14 * Math.sin(smooth((t - c.t0) / .16) * PI) : lerp(.82, 1, pop); ctx.scale(sc, sc);
   ctx.lineJoin = 'round'; ctx.lineWidth = size * .16; ctx.strokeStyle = 'rgba(10,10,14,.88)';
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = size * .18; ctx.shadowOffsetY = size * .07;
   ctx.strokeText(txt, 0, 0);
-  ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 0);
+  ctx.shadowColor = 'transparent'; ctx.fillStyle = g ? '#ffe600' : '#fff'; ctx.fillText(txt, 0, 0);
   ctx.restore();
+}
+
+/* "titulo_gancho" na raiz: frase grande no topo nos 3 primeiros segundos, entra como carimbo */
+function tituloGancho(t) {
+  const txt0 = SB.titulo_gancho; if (!txt0 || t > 3.2) return;
+  const pop = smooth(t / .16), sc = lerp(1.9, 1, pop), a = pop * (1 - smooth((t - 2.85) / .35));
+  const pal = String(txt0).toUpperCase().split(/\s+/), linhas = [];
+  let size = W * .1; ctx.save(); ctx.font = `${size}px Lilita`;
+  for (const w of pal) { const l = linhas.length ? linhas[linhas.length - 1] + ' ' + w : w; if (linhas.length && ctx.measureText(l).width > W * .82) linhas.push(w); else if (linhas.length) linhas[linhas.length - 1] = l; else linhas.push(w); }
+  const mw = Math.max(...linhas.map(l => ctx.measureText(l).width)); if (mw > W * .86) { size *= W * .86 / mw; ctx.font = `${size}px Lilita`; }
+  ctx.translate(W / 2, H * .15); ctx.rotate(-.05); ctx.scale(sc, sc); ctx.globalAlpha = a;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  linhas.forEach((l, j) => { const y = (j - (linhas.length - 1) / 2) * size * 1.05;
+    ctx.lineWidth = size * .2; ctx.strokeStyle = '#111'; ctx.strokeText(l, 0, y); ctx.fillStyle = j % 2 ? '#fff' : '#ffe600'; ctx.fillText(l, 0, y); });
+  ctx.restore();
+}
+/* efeito "glitch": tela picotada e deslocada (bom pro plot twist) */
+function glitch(lt) {
+  const on = lt < .45 || (lt % 1.1) < .12; if (!on) return;
+  const r = rng(1 + Math.floor(lt * 24)), n = 9;
+  for (let j = 0; j < n; j++) { const y = r() * H, h = H * (.02 + r() * .07), dx = (r() - .5) * W * .16; ctx.drawImage(out, 0, y, W, h, dx, y, W, h); }
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(${r() < .5 ? '255,0,90' : '0,220,255'},.16)`; ctx.fillRect(0, 0, W, H); ctx.restore();
 }
 
 /* pedido de inscrição/curtida no fim: só aparece se o storyboard tiver "cta" na raiz */
@@ -1648,7 +1680,11 @@ function renderAt(t, semLegenda) {
   const s = SB.cenas[i], dur = s.t1 - s.t0, lt = clamp(t - s.t0, 0, dur), k = lt / dur;
   for (const o of live.atores) poseAtor(live, o, lt, k);
   for (const f of live.anims) f(t, lt, k);
-  posCamera(live, lt, k, dur);
+  TABS = t;
+  let cam, ct = lt, ck = k;                       // "cortes": a cena troca de câmera várias vezes (corte rápido)
+  if (s._cortes && s._cortes.length) { let j = 0; while (j + 1 < s._cortes.length && lt >= s._cortes[j + 1][0]) j++;
+    const a = s._cortes[j][0], b = j + 1 < s._cortes.length ? s._cortes[j + 1][0] : dur; cam = s._cortes[j][1]; ct = lt - a; ck = clamp(ct / Math.max(b - a, .05), 0, 1); }
+  posCamera(live, ct, k, dur, cam, ck);
   renderer.render(scene, camera);
   ctx.filter = s.efeito === 'pb' ? 'grayscale(1) contrast(1.15)' : 'none';
   ctx.drawImage(renderer.domElement, 0, 0, W, H); ctx.filter = 'none';
@@ -1659,6 +1695,8 @@ function renderAt(t, semLegenda) {
   if (s.efeito === 'flash') { ctx.fillStyle = `rgba(255,255,255,${Math.exp(-lt * 7)})`; ctx.fillRect(0, 0, W, H); }
   if (s.efeito === 'vermelho') { ctx.fillStyle = `rgba(190,0,0,${.2 + .14 * Math.sin(lt * 7)})`; ctx.fillRect(0, 0, W, H); }
   if (s.efeito === 'escurecer') { ctx.fillStyle = `rgba(0,0,0,${smooth((k - .55) / .45)})`; ctx.fillRect(0, 0, W, H); }
+  if (s.efeito === 'glitch') glitch(lt);
+  tituloGancho(t);
   if (!semLegenda) legenda(t);
   cta(t);
 }
@@ -1672,7 +1710,8 @@ window.init = async (sb, legendas, w, h) => {
   out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out);
   ctx = out.getContext('2d'); cur = -1; live = null;
   // valida todas as cenas antes de começar a render longa
-  for (let i = 0; i < SB.cenas.length; i++) { const L = build(i); for (const o of L.atores) poseAtor(L, o, 0, 0); live = L; posCamera(L, 0, 0, 1); }
+  for (let i = 0; i < SB.cenas.length; i++) { const L = build(i); for (const o of L.atores) poseAtor(L, o, 0, 0); live = L; posCamera(L, 0, 0, 1);
+    for (const [, cm] of SB.cenas[i]._cortes || []) try { posCamera(L, 0, 0, 1, cm); } catch (e) { throw new Error(`cena ${i + 1}, cortes: ${e.message}`); } }
   cur = -1; live = null; return true;
 };
 window.frameAt = (t, q) => { renderAt(t); return out.toDataURL('image/jpeg', q || .9).slice(23); };

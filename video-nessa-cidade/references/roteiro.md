@@ -125,7 +125,7 @@ Ordem: regra → os dois lados (ou a proposta e o preço dela) → uma pessoa pr
 
 O público do canal tem de 7 a 10 anos. Criança larga o vídeo no segundo em que não acontece nada, e fica até o fim quando quer saber "e aí, o que aconteceu?".
 
-**Os 2 primeiros segundos.** A cena 1 já mostra o impossível acontecendo, com movimento, `soco` na câmera e um `sfx`. Nunca abra com gente parada ou com a cidade vazia. Primeira frase com até 12 palavras, começando por "Nessa cidade". Fórmulas que funcionam:
+**Os 3 primeiros segundos.** A cena 1 já mostra o impossível acontecendo, com movimento. Nunca abra com gente parada ou com a cidade vazia. Primeira frase com até 12 palavras, começando por "Nessa cidade", e dividida em 2 cenas (a primeira com até 7 palavras), pra ter corte antes de 2 s. O motor põe sozinho cortes rápidos, tremida, legenda amarela e uma pancada no primeiro quadro; o roteiro põe a imagem absurda e o som na palavra-chave (veja "Os 3 primeiros segundos" no storyboard). A primeira frase precisa deixar uma pergunta na cabeça: "e se alguém arrotar?". Fórmulas que funcionam:
 - "Nessa cidade, é proibido [coisa que criança faz todo dia]." (bocejar na aula, pedir mais um minuto, falar de boca cheia)
 - "Nessa cidade, quando você [ato banal], [coisa gigante e engraçada] acontece." (quando você arrota, vira balão)
 - "Nessa cidade, todo [professor / prefeito / cachorro] é [absurdo]." (o prefeito é um frango)
